@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"fracture_thin_return"
+display_name = "Thin Return"
+hint = "Track every fragile tile your route has already crossed."
+par_moves = 4
+solution = "RDLU"
+grid = PackedStringArray("#####", "#S..#", "#OG.#", "#..F#", "#O.F#", "#####")

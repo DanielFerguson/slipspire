@@ -1,0 +1,895 @@
+[gd_scene format=3 uid="uid://cbm4l57kmu66p"]
+
+[ext_resource type="Script" uid="uid://qdgjhd7516rv" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://cccrr6vpc8g1c" path="res://scripts/board_view.gd" id="2_board"]
+[ext_resource type="Script" uid="uid://w5nnp1hlb4cg" path="res://scripts/swipe_input.gd" id="3_swipe"]
+[ext_resource type="Script" uid="uid://cgr26de2mnrjd" path="res://scripts/safe_area_container.gd" id="4_safe"]
+[ext_resource type="Script" uid="uid://ccjgdo5bm1riq" path="res://scripts/game_feedback.gd" id="5_feedback"]
+[ext_resource type="Script" uid="uid://cq62bnr0nhrot" path="res://scripts/ui_backdrop.gd" id="6_backdrop"]
+[ext_resource type="Texture2D" uid="uid://bq0ag1olrnipd" path="res://assets/art/home/home-atmosphere-v1.png" id="8_home_atmosphere"]
+[ext_resource type="Texture2D" uid="uid://cff55w5aoxei2" path="res://assets/art/home/home-mascot-v1.png" id="9_home_mascot"]
+[ext_resource type="Texture2D" uid="uid://dgksodpiftj4s" path="res://assets/art/backgrounds/gameplay-atmosphere-v1.png" id="10_gameplay_atmosphere"]
+[ext_resource type="Texture2D" uid="uid://deae4d2a2tnh5" path="res://assets/art/completion/victory-mascot-v1.png" id="11_victory_mascot"]
+[ext_resource type="Texture2D" uid="uid://wc0j51riljm1" path="res://assets/art/board/board-well-v1.png" id="12_board_well"]
+[ext_resource type="Texture2D" uid="uid://1jqi2rxn5xkg" path="res://assets/art/courses/foundation-banner-v1.png" id="13_foundation_banner"]
+[ext_resource type="Texture2D" uid="uid://bgsy1efevf4le" path="res://assets/art/tutorial/tutorial-mascot-v1.png" id="14_tutorial_mascot"]
+[ext_resource type="Texture2D" uid="uid://b225yrysxuvxv" path="res://assets/art/settings/settings-mascot-v1.png" id="15_settings_mascot"]
+[ext_resource type="Texture2D" uid="uid://2vesb00lqxym" path="res://assets/art/icons/menu-v1.png" id="16_menu_icon"]
+[ext_resource type="Texture2D" uid="uid://c4lrn668nfnx2" path="res://assets/art/icons/undo-v1.png" id="17_undo_icon"]
+[ext_resource type="Texture2D" uid="uid://cjs7d01kwjwaq" path="res://assets/art/icons/hint-v1.png" id="18_hint_icon"]
+[ext_resource type="Texture2D" uid="uid://bmqbmqc7ucjyb" path="res://assets/art/icons/restart-v1.png" id="19_restart_icon"]
+[ext_resource type="Texture2D" uid="uid://d33on05jax5lq" path="res://assets/art/icons/arrow-left-v1.png" id="20_left_icon"]
+[ext_resource type="Texture2D" uid="uid://cto2bv6w31fj3" path="res://assets/art/icons/arrow-up-v1.png" id="21_up_icon"]
+[ext_resource type="Texture2D" uid="uid://ctvu1815hj4r4" path="res://assets/art/icons/arrow-down-v1.png" id="22_down_icon"]
+[ext_resource type="Texture2D" uid="uid://yt4ohfciehnc" path="res://assets/art/icons/arrow-right-v1.png" id="23_right_icon"]
+[ext_resource type="Texture2D" uid="uid://dl1i8c3ssuen3" path="res://assets/art/icons/back-v1.png" id="24_back_icon"]
+
+[node name="Main" type="Control" unique_id=1397333074]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="Background" type="Control" parent="." unique_id=1664627444]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_backdrop")
+
+[node name="GameplayAtmosphere" type="TextureRect" parent="." unique_id=443105515]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.58)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("10_gameplay_atmosphere")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SafeArea" type="MarginContainer" parent="." unique_id=84291664]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_safe")
+
+[node name="MainColumn" type="VBoxContainer" parent="SafeArea" unique_id=1692689027]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/MainColumn" unique_id=180536510]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MenuButton" type="Button" parent="SafeArea/MainColumn/Header" unique_id=734774997 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+tooltip_text = "Open menu"
+theme_override_font_sizes/font_size = 30
+icon = ExtResource("16_menu_icon")
+expand_icon = true
+
+[node name="BrandBlock" type="VBoxContainer" parent="SafeArea/MainColumn/Header" unique_id=1123659922]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Title" type="Label" parent="SafeArea/MainColumn/Header/BrandBlock" unique_id=670432834]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.68, 0.75, 1)
+theme_override_font_sizes/font_size = 15
+text = "COURSE 1 OF 12"
+
+[node name="CourseNameLabel" type="Label" parent="SafeArea/MainColumn/Header/BrandBlock" unique_id=1864006853]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "First Glide"
+
+[node name="Stats" type="VBoxContainer" parent="SafeArea/MainColumn/Header" unique_id=1866866223]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="LevelPill" type="PanelContainer" parent="SafeArea/MainColumn/Header/Stats" unique_id=1487267499]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(180, 54)
+layout_mode = 2
+
+[node name="LevelLabel" type="Label" parent="SafeArea/MainColumn/Header/Stats/LevelPill" unique_id=230022625]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "COURSE 1 / 12"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MovesPill" type="PanelContainer" parent="SafeArea/MainColumn/Header/Stats" unique_id=961177898]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(154, 72)
+layout_mode = 2
+
+[node name="MovesLabel" type="Label" parent="SafeArea/MainColumn/Header/Stats/MovesPill" unique_id=1604632397]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "0 / 1
+MOVES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BoardSlot" type="CenterContainer" parent="SafeArea/MainColumn" unique_id=532469933]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BoardAspect" type="AspectRatioContainer" parent="SafeArea/MainColumn/BoardSlot" unique_id=1817870358]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 620)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BoardFrame" type="PanelContainer" parent="SafeArea/MainColumn/BoardSlot/BoardAspect" unique_id=1239208246]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BoardWell" type="TextureRect" parent="SafeArea/MainColumn/BoardSlot/BoardAspect/BoardFrame" unique_id=909233029]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.82)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("12_board_well")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BoardView" type="Control" parent="SafeArea/MainColumn/BoardSlot/BoardAspect/BoardFrame" unique_id=1919467443]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_board")
+
+[node name="HintRow" type="PanelContainer" parent="SafeArea/MainColumn" unique_id=1380840065]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FooterStack" type="VBoxContainer" parent="SafeArea/MainColumn/HintRow" unique_id=991839111]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HintLabel" type="Label" parent="SafeArea/MainColumn/HintRow/FooterStack" unique_id=1105461241]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.66, 0.84, 0.89, 1)
+theme_override_font_sizes/font_size = 17
+text = "Swipe toward the glowing goal."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ActionBar" type="HBoxContainer" parent="SafeArea/MainColumn/HintRow/FooterStack" unique_id=1765508178]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="UndoButton" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/ActionBar" unique_id=755424464 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_right = NodePath("../HintButton")
+theme_override_constants/h_separation = 8
+theme_override_font_sizes/font_size = 18
+text = "Undo"
+icon = ExtResource("17_undo_icon")
+expand_icon = true
+
+[node name="HintButton" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/ActionBar" unique_id=984428485 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../UndoButton")
+focus_neighbor_right = NodePath("../ResetButton")
+theme_override_constants/h_separation = 8
+theme_override_font_sizes/font_size = 18
+text = "Hint"
+icon = ExtResource("18_hint_icon")
+expand_icon = true
+
+[node name="ResetButton" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/ActionBar" unique_id=280343366 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../HintButton")
+theme_override_constants/h_separation = 8
+theme_override_font_sizes/font_size = 18
+text = "Restart"
+icon = ExtResource("19_restart_icon")
+expand_icon = true
+
+[node name="DPadPanel" type="HBoxContainer" parent="SafeArea/MainColumn/HintRow/FooterStack" unique_id=547532494]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="DPadLeft" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/DPadPanel" unique_id=83813928 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+icon = ExtResource("20_left_icon")
+expand_icon = true
+
+[node name="DPadUp" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/DPadPanel" unique_id=1966193760 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+icon = ExtResource("21_up_icon")
+expand_icon = true
+
+[node name="DPadDown" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/DPadPanel" unique_id=1067633480 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+icon = ExtResource("22_down_icon")
+expand_icon = true
+
+[node name="DPadRight" type="Button" parent="SafeArea/MainColumn/HintRow/FooterStack/DPadPanel" unique_id=1396176500 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+icon = ExtResource("23_right_icon")
+expand_icon = true
+
+[node name="ControlHint" type="Label" parent="SafeArea/MainColumn/HintRow/FooterStack" unique_id=1289458901]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.73, 0.79, 1)
+theme_override_font_sizes/font_size = 14
+text = "Swipe on the ice  •  Arrow keys / WASD on desktop"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SwipePreview" type="Label" parent="." unique_id=841322457]
+unique_name_in_owner = true
+visible = false
+z_index = 6
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.93, 1, 0.98, 0.92)
+theme_override_colors/font_shadow_color = Color(0.02, 0.15, 0.2, 0.8)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_font_sizes/font_size = 74
+text = "→"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TutorialCoach" type="Control" parent="." unique_id=194756309]
+unique_name_in_owner = true
+visible = false
+z_index = 7
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TutorialSafeArea" type="MarginContainer" parent="TutorialCoach" unique_id=106120842]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_safe")
+
+[node name="CoachCenter" type="CenterContainer" parent="TutorialCoach/TutorialSafeArea" unique_id=1333240523]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TutorialPanel" type="PanelContainer" parent="TutorialCoach/TutorialSafeArea/CoachCenter" unique_id=2006457755]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 210)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CoachContent" type="VBoxContainer" parent="TutorialCoach/TutorialSafeArea/CoachCenter/TutorialPanel" unique_id=769332644]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TutorialMascot" type="TextureRect" parent="TutorialCoach/TutorialSafeArea/CoachCenter/TutorialPanel/CoachContent" unique_id=201467320]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 92)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_tutorial_mascot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TutorialTitle" type="Label" parent="TutorialCoach/TutorialSafeArea/CoachCenter/TutorialPanel/CoachContent" unique_id=1394545879]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 1, 0.97, 1)
+theme_override_font_sizes/font_size = 25
+text = "Swipe to slide"
+horizontal_alignment = 1
+
+[node name="TutorialText" type="Label" parent="TutorialCoach/TutorialSafeArea/CoachCenter/TutorialPanel/CoachContent" unique_id=1924118953]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.89, 0.93, 1)
+theme_override_font_sizes/font_size = 20
+text = "You keep moving until a wall or crystal stops you.
+Reach the glowing green goal."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TutorialArrow" type="Label" parent="TutorialCoach/TutorialSafeArea/CoachCenter/TutorialPanel/CoachContent" unique_id=885082177]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 48
+text = "→"
+horizontal_alignment = 1
+
+[node name="SwipeInput" type="Node" parent="." unique_id=1074385248]
+unique_name_in_owner = true
+script = ExtResource("3_swipe")
+
+[node name="Feedback" type="Node" parent="." unique_id=693287240]
+unique_name_in_owner = true
+script = ExtResource("5_feedback")
+
+[node name="WinOverlay" type="Control" parent="." unique_id=1070299734 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+visible = false
+z_index = 15
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="WinOverlay" unique_id=211543591]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.008, 0.03, 0.05, 0.78)
+
+[node name="WinSafeArea" type="MarginContainer" parent="WinOverlay" unique_id=1150899028]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_safe")
+
+[node name="Center" type="CenterContainer" parent="WinOverlay/WinSafeArea" unique_id=1340351814]
+layout_mode = 2
+
+[node name="WinPanel" type="PanelContainer" parent="WinOverlay/WinSafeArea/Center" unique_id=604451649]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 510)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="WinOverlay/WinSafeArea/Center/WinPanel" unique_id=1498963297]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="WinMascot" type="TextureRect" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=2086173058]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(112, 112)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("11_victory_mascot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WinTitle" type="Label" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=1218777176]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 1, 0.97, 1)
+theme_override_font_sizes/font_size = 34
+text = "Course Cleared!"
+horizontal_alignment = 1
+
+[node name="MedalLabel" type="Label" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=690449906]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.83, 0.32, 1)
+theme_override_font_sizes/font_size = 32
+text = "★ ★ ★"
+horizontal_alignment = 1
+
+[node name="MedalCaption" type="Label" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=1310088206]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.53, 0.73, 0.79, 1)
+theme_override_font_sizes/font_size = 16
+text = "CLEAR          TARGET          CLEAN"
+horizontal_alignment = 1
+
+[node name="WinSummary" type="Label" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=748846988]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.69, 0.87, 0.91, 1)
+theme_override_font_sizes/font_size = 21
+text = "First Slide completed in 1 move."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BestLabel" type="Label" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=727257397]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.39, 0.91, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+text = "Best: 1  •  Target: 1  •  Clean"
+horizontal_alignment = 1
+
+[node name="WinActions" type="HBoxContainer" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content" unique_id=1493494184]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ReplayButton" type="Button" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content/WinActions" unique_id=21823032 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Replay"
+
+[node name="WinLevelsButton" type="Button" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content/WinActions" unique_id=287344327 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Courses"
+
+[node name="NextButton" type="Button" parent="WinOverlay/WinSafeArea/Center/WinPanel/Content/WinActions" unique_id=929170204 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Next"
+
+[node name="HomeOverlay" type="Control" parent="." unique_id=1804231377 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+z_index = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HomeAtmosphere" type="TextureRect" parent="HomeOverlay" unique_id=131430604]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_home_atmosphere")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dim" type="ColorRect" parent="HomeOverlay" unique_id=1603566202]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.008, 0.03, 0.05, 0.52)
+
+[node name="HomeSafeArea" type="MarginContainer" parent="HomeOverlay" unique_id=1500778399]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_safe")
+
+[node name="Center" type="CenterContainer" parent="HomeOverlay/HomeSafeArea" unique_id=237356605]
+layout_mode = 2
+
+[node name="HomePanel" type="PanelContainer" parent="HomeOverlay/HomeSafeArea/Center" unique_id=2077631760]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(590, 790)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="HomeOverlay/HomeSafeArea/Center/HomePanel" unique_id=1324185507]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="BrandGroup" type="VBoxContainer" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content" unique_id=1441420775]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="HomeMascot" type="TextureRect" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/BrandGroup" unique_id=1552935560]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_home_mascot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HomeTitle" type="Label" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/BrandGroup" unique_id=92252189]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.984, 1, 1)
+theme_override_font_sizes/font_size = 50
+text = "SLIPSPIRE"
+horizontal_alignment = 1
+
+[node name="HomeSubtitle" type="Label" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/BrandGroup" unique_id=499890082]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.82, 0.89, 1)
+theme_override_font_sizes/font_size = 20
+text = "Plan the angle. Commit to the glide."
+horizontal_alignment = 1
+
+[node name="ProgressGroup" type="VBoxContainer" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content" unique_id=879393061]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HomeProgressLabel" type="Label" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/ProgressGroup" unique_id=843446873]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.39, 0.91, 0.75, 1)
+theme_override_font_sizes/font_size = 21
+text = "0 / 12 COURSES CLEARED"
+horizontal_alignment = 1
+
+[node name="HomeProgressBar" type="ProgressBar" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/ProgressGroup" unique_id=1395718388]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(470, 28)
+layout_mode = 2
+max_value = 12.0
+show_percentage = false
+
+[node name="Actions" type="VBoxContainer" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content" unique_id=331695933]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ContinueButton" type="Button" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/Actions" unique_id=1579235175 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(470, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Start Sliding"
+
+[node name="LevelsButton" type="Button" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/Actions" unique_id=1316396647 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(470, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Courses"
+
+[node name="SettingsButton" type="Button" parent="HomeOverlay/HomeSafeArea/Center/HomePanel/Content/Actions" unique_id=1574161011 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(470, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Settings"
+
+[node name="LevelSelectOverlay" type="Control" parent="." unique_id=1607638649 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+visible = false
+z_index = 21
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="LevelSelectOverlay" unique_id=1454515519]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.008, 0.03, 0.05, 0.82)
+
+[node name="LevelSafeArea" type="MarginContainer" parent="LevelSelectOverlay" unique_id=465431810]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_safe")
+
+[node name="LevelPanel" type="PanelContainer" parent="LevelSelectOverlay/LevelSafeArea" unique_id=270014726]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel" unique_id=1853808531]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content" unique_id=262264657]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LevelsBackButton" type="Button" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content/Header" unique_id=310913142 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(142, 76)
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_font_sizes/font_size = 19
+text = "Back"
+icon = ExtResource("24_back_icon")
+expand_icon = true
+
+[node name="CourseBrowserTitle" type="Label" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content/Header" unique_id=406641971]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.89, 0.984, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "Courses"
+vertical_alignment = 1
+
+[node name="LevelProgressLabel" type="Label" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content/Header" unique_id=1513815900]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.39, 0.91, 0.75, 1)
+theme_override_font_sizes/font_size = 17
+text = "0 / 12 CLEARED"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="FoundationBanner" type="TextureRect" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content" unique_id=79723144]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 128)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("13_foundation_banner")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CourseBrowserRule" type="Label" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content" unique_id=1662226921]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.77, 0.84, 1)
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 18
+text = "Clear courses to unlock the next route. Replay for target and clean medals."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="LevelScroll" type="ScrollContainer" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content" unique_id=1519223745]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="GridMargin" type="MarginContainer" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content/LevelScroll" unique_id=507010958]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="LevelGrid" type="GridContainer" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content/LevelScroll/GridMargin" unique_id=336513205]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="CourseLegend" type="Label" parent="LevelSelectOverlay/LevelSafeArea/LevelPanel/Content" unique_id=775481946]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.68, 0.75, 1)
+theme_override_font_sizes/font_size = 16
+text = "★ CLEAR   ★ TARGET   ★ CLEAN (NO UNDO OR RESET)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SettingsOverlay" type="Control" parent="." unique_id=548705511 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+visible = false
+z_index = 22
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="SettingsOverlay" unique_id=1203992062]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.008, 0.03, 0.05, 0.82)
+
+[node name="SettingsSafeArea" type="MarginContainer" parent="SettingsOverlay" unique_id=1224629649]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_safe")
+
+[node name="Center" type="CenterContainer" parent="SettingsOverlay/SettingsSafeArea" unique_id=1677649183]
+layout_mode = 2
+
+[node name="SettingsPanel" type="PanelContainer" parent="SettingsOverlay/SettingsSafeArea/Center" unique_id=88827717]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(580, 870)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel" unique_id=405403988]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="SettingsMascot" type="TextureRect" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=417229567]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 108)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("15_settings_mascot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=1474700487]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.89, 0.984, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="SettingsIntro" type="Label" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=45583264]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.8, 0.87, 1)
+theme_override_font_sizes/font_size = 19
+text = "Tune Slipspire for the way you play."
+horizontal_alignment = 1
+
+[node name="SoundToggle" type="CheckButton" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=1084847856 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Sound effects"
+
+[node name="HapticsToggle" type="CheckButton" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=838320736 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Haptic feedback"
+
+[node name="ReducedMotionToggle" type="CheckButton" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=927960345 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Reduced motion"
+
+[node name="ControlPadToggle" type="CheckButton" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=1238043125 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Show directional controls"
+
+[node name="WhiteoutToggle" type="CheckButton" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=129823194 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Whiteout on cleared preview exams"
+
+[node name="SensitivityLabel" type="Label" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=251190530]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+text = "Swipe sensitivity"
+
+[node name="SensitivityOption" type="OptionButton" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=374307623 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="SettingsNote" type="Label" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=1640331829]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.68, 0.75, 1)
+theme_override_font_sizes/font_size = 18
+text = "Whiteout is an optional post-clear challenge on eligible preview exams. It never hides a board on your first clear."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SettingsBackButton" type="Button" parent="SettingsOverlay/SettingsSafeArea/Center/SettingsPanel/Content" unique_id=857894522 groups=["swipe_exclusion"]]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(480, 84)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Done"

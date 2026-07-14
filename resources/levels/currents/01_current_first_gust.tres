@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"current_first_gust"
+display_name = "First Gust"
+hint = "Enter a current and it turns the rest of that slide to its arrow."
+par_moves = 5
+solution = "DRUUL"
+grid = PackedStringArray("#####", "#OG.#", "#SO.#", "#.O.#", "#...#", "#####")
+currents = PackedStringArray("3,3,R")

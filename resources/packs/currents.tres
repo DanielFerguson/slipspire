@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/currents/01_current_first_gust.tres" id="2_current_first_gust"]
+[ext_resource type="Resource" path="res://resources/levels/currents/02_current_bent_line.tres" id="3_current_bent_line"]
+[ext_resource type="Resource" path="res://resources/levels/currents/03_current_crossdraft.tres" id="4_current_crossdraft"]
+[ext_resource type="Resource" path="res://resources/levels/currents/04_current_cascade.tres" id="5_current_cascade"]
+[ext_resource type="Resource" path="res://resources/levels/currents/05_current_white_wind.tres" id="6_current_white_wind"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"currents"
+display_name = "Currents"
+status = "preview"
+levels = Array[Resource]([ExtResource("2_current_first_gust"), ExtResource("3_current_bent_line"), ExtResource("4_current_crossdraft"), ExtResource("5_current_cascade"), ExtResource("6_current_white_wind")])

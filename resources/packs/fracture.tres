@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/fracture/01_fracture_first_crack.tres" id="2_fracture_first_crack"]
+[ext_resource type="Resource" path="res://resources/levels/fracture/02_fracture_thin_return.tres" id="3_fracture_thin_return"]
+[ext_resource type="Resource" path="res://resources/levels/fracture/03_fracture_fault_line.tres" id="4_fracture_fault_line"]
+[ext_resource type="Resource" path="res://resources/levels/fracture/04_fracture_shatter_path.tres" id="5_fracture_shatter_path"]
+[ext_resource type="Resource" path="res://resources/levels/fracture/05_fracture_last_crossing.tres" id="6_fracture_last_crossing"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"fracture"
+display_name = "Fracture"
+status = "preview"
+levels = Array[Resource]([ExtResource("2_fracture_first_crack"), ExtResource("3_fracture_thin_return"), ExtResource("4_fracture_fault_line"), ExtResource("5_fracture_shatter_path"), ExtResource("6_fracture_last_crossing")])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"ridge_high_pass"
+display_name = "High Pass"
+hint = "Read all four ridge faces before you choose the first line."
+par_moves = 8
+solution = "RULULDUR"
+grid = PackedStringArray("#########", "#.......#", "#...G..O#", "#.......#", "#O...OO.#", "#.....S.#", "#########")
+ridges = PackedStringArray("3,1,R", "1,2,U", "4,4,D", "3,3,L")
+whiteout = true

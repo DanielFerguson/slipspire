@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"current_cascade"
+display_name = "Cascade"
+hint = "Several currents can steer different legs of the same plan."
+par_moves = 6
+solution = "URULLL"
+grid = PackedStringArray("######", "#G...#", "#OOO.#", "#O...#", "#...O#", "#.SOO#", "######")
+currents = PackedStringArray("2,1,U", "2,3,U", "4,3,D", "3,1,D")

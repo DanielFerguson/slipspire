@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"mechanism_twin_seal"
+display_name = "Twin Seal"
+hint = "Both runes must be lit before you enter the goal."
+par_moves = 9
+solution = "RDULDLDUR"
+grid = PackedStringArray("#######", "#.OS..#", "#O.GO.#", "#..OO.#", "#.O.O.#", "#######")
+runes = PackedStringArray("rune_1@2,3", "rune_2@5,2")
+goal_requires = PackedStringArray("rune_1", "rune_2")

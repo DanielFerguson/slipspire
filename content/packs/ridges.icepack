@@ -1,0 +1,10 @@
+schema: ice-pack/2
+id: ridges
+name: Ridges
+status: preview
+---
+ridge_low_side
+ridge_two_faces
+ridge_crossing_lines
+ridge_switchback_slope
+ridge_high_pass

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"mechanism_weight_of_snow"
+display_name = "Weight of Snow"
+hint = "Land on the pressure switch to hold its linked gate open."
+par_moves = 4
+solution = "RDLU"
+grid = PackedStringArray("######", "#OS..#", "#..G.#", "#O...#", "#....#", "#.O..#", "######")
+pressure_switches = PackedStringArray("a@4,1")
+gates = PackedStringArray("a@4,3")

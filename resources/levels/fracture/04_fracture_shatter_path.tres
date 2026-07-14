@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"fracture_shatter_path"
+display_name = "Shatter Path"
+hint = "Choose a route that never asks cracked ice to carry you twice."
+par_moves = 6
+solution = "DLDRUL"
+grid = PackedStringArray("#####", "#OOF#", "#.OS#", "#...#", "#F.O#", "#.OO#", "#FG.#", "#FF.#", "#####")

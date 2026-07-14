@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/01_first_glide.tres" id="2_first_glide"]
+[ext_resource type="Resource" path="res://resources/levels/02_goal_glide.tres" id="3_goal_glide"]
+[ext_resource type="Resource" path="res://resources/levels/03_first_drift.tres" id="4_first_drift"]
+[ext_resource type="Resource" path="res://resources/levels/04_brake_line.tres" id="5_brake_line"]
+[ext_resource type="Resource" path="res://resources/levels/05_cold_corners.tres" id="6_cold_corners"]
+[ext_resource type="Resource" path="res://resources/levels/06_crosswind.tres" id="7_crosswind"]
+[ext_resource type="Resource" path="res://resources/levels/07_northbound.tres" id="8_northbound"]
+[ext_resource type="Resource" path="res://resources/levels/08_crystal_circuit.tres" id="9_crystal_circuit"]
+[ext_resource type="Resource" path="res://resources/levels/09_switchback.tres" id="10_switchback"]
+[ext_resource type="Resource" path="res://resources/levels/10_crystal_weave.tres" id="11_crystal_weave"]
+[ext_resource type="Resource" path="res://resources/levels/11_narrowing_orbit.tres" id="12_narrowing_orbit"]
+[ext_resource type="Resource" path="res://resources/levels/12_white_horizon.tres" id="13_white_horizon"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"foundation"
+display_name = "Foundation Campaign"
+levels = Array[Resource]([ExtResource("2_first_glide"), ExtResource("3_goal_glide"), ExtResource("4_first_drift"), ExtResource("5_brake_line"), ExtResource("6_cold_corners"), ExtResource("7_crosswind"), ExtResource("8_northbound"), ExtResource("9_crystal_circuit"), ExtResource("10_switchback"), ExtResource("11_crystal_weave"), ExtResource("12_narrowing_orbit"), ExtResource("13_white_horizon")])

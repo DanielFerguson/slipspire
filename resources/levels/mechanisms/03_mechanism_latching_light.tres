@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"mechanism_latching_light"
+display_name = "Latching Light"
+hint = "Cross a toggle switch once to change its gate until you cross again."
+par_moves = 5
+solution = "LURUL"
+grid = PackedStringArray("#####", "#G..#", "#O.O#", "#..O#", "#..S#", "#...#", "#####")
+toggle_switches = PackedStringArray("a@1,4")
+gates = PackedStringArray("a@2,3")

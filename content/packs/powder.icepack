@@ -1,0 +1,11 @@
+schema: ice-pack/2
+id: powder
+name: Powder
+status: preview
+---
+powder_soft_landing
+powder_twin_footprints
+powder_brake_or_drift
+powder_return_track
+powder_snowfield
+powder_deep_powder

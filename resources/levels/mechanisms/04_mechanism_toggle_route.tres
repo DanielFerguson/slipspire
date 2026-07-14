@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"mechanism_toggle_route"
+display_name = "Toggle Route"
+hint = "Plan when the gate should change, not only where you will stop."
+par_moves = 7
+solution = "LURDRUL"
+grid = PackedStringArray("########", "#..OG..#", "#....S.#", "#.O....#", "########")
+toggle_switches = PackedStringArray("a@1,1")
+gates = PackedStringArray("a@5,1")

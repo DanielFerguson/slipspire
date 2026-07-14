@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"ridge_low_side"
+display_name = "Low Side"
+hint = "A snow ridge passes from its low side and blocks from its raised side."
+par_moves = 4
+solution = "DLDR"
+grid = PackedStringArray("######", "#OS..#", "#....#", "#...O#", "#.GOO#", "######")
+ridges = PackedStringArray("2,3,D")

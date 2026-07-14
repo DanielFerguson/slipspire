@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"shifting_blockade"
+display_name = "Blockade"
+hint = "Plan both pushes before the first block changes the board."
+par_moves = 8
+solution = "DRDRDRUL"
+grid = PackedStringArray("########", "#SOG...#", "#..O...#", "#...O..#", "#O....O#", "########")
+blocks = PackedStringArray("1,2", "2,3")
+whiteout = true

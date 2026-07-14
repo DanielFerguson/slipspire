@@ -1,0 +1,7 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Solver-generated draft levels are reproducible working artifacts. Promote
+# selected maps into content/levels/ before committing them.
+/content/candidates/

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"northbound"
+display_name = "Northbound"
+hint = "Build the vertical line before making your final descent."
+par_moves = 6
+solution = "RURULD"
+grid = PackedStringArray("#########", "#...O...#", "#.......#", "#.......#", "#.O..GO.#", "#..S.O..#", "#....O..#", "#########")

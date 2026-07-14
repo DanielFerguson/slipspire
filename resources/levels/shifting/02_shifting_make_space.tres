@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"shifting_make_space"
+display_name = "Make Space"
+hint = "A push changes both the block's stop and your own landing place."
+par_moves = 5
+solution = "DLULU"
+grid = PackedStringArray("######", "#GOS.#", "#...O#", "#....#", "######")
+blocks = PackedStringArray("2,3")

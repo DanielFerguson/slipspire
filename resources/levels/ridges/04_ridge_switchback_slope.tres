@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"ridge_switchback_slope"
+display_name = "Switchback Slope"
+hint = "The useful side of a ridge changes with your direction of travel."
+par_moves = 7
+solution = "ULURDLU"
+grid = PackedStringArray("#######", "#OGO..#", "#.....#", "#.....#", "#OO...#", "#...OS#", "#######")
+ridges = PackedStringArray("2,3,L", "5,4,U", "5,3,D")

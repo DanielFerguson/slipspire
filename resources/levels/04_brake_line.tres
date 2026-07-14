@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"brake_line"
+display_name = "Brake Line"
+hint = "A distant crystal can set up your next approach."
+par_moves = 4
+solution = "URDR"
+grid = PackedStringArray("#######", "#...O.#", "#....G#", "#.SO..#", "#.....#", "#..O.O#", "#######")

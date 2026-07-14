@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/powder/01_powder_soft_landing.tres" id="2_powder_soft_landing"]
+[ext_resource type="Resource" path="res://resources/levels/powder/02_powder_twin_footprints.tres" id="3_powder_twin_footprints"]
+[ext_resource type="Resource" path="res://resources/levels/powder/03_powder_brake_or_drift.tres" id="4_powder_brake_or_drift"]
+[ext_resource type="Resource" path="res://resources/levels/powder/04_powder_return_track.tres" id="5_powder_return_track"]
+[ext_resource type="Resource" path="res://resources/levels/powder/05_powder_snowfield.tres" id="6_powder_snowfield"]
+[ext_resource type="Resource" path="res://resources/levels/powder/06_powder_deep_powder.tres" id="7_powder_deep_powder"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"powder"
+display_name = "Powder"
+status = "preview"
+levels = Array[Resource]([ExtResource("2_powder_soft_landing"), ExtResource("3_powder_twin_footprints"), ExtResource("4_powder_brake_or_drift"), ExtResource("5_powder_return_track"), ExtResource("6_powder_snowfield"), ExtResource("7_powder_deep_powder")])

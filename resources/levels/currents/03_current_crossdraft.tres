@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"current_crossdraft"
+display_name = "Crossdraft"
+hint = "Trace the full bent path, not only the first direction."
+par_moves = 5
+solution = "DLULU"
+grid = PackedStringArray("#######", "#GO...#", "#.O...#", "#....O#", "#..O.S#", "#.....#", "#######")
+currents = PackedStringArray("1,4,R", "1,5,U")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"crystal_circuit"
+display_name = "Crystal Circuit"
+hint = "The direct route is frozen shut. Build a new angle."
+par_moves = 8
+solution = "DRDRDLUR"
+grid = PackedStringArray("#########", "#SO.....#", "#...O...#", "#.OO....#", "#..OO.O.#", "#O..G..O#", "#.......#", "#.O.....#", "#########")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"shifting_twin_shift"
+display_name = "Twin Shift"
+hint = "Decide which block must move before its line becomes useful."
+par_moves = 5
+solution = "DLDRU"
+grid = PackedStringArray("#########", "#.......#", "#.......#", "#......S#", "#O......#", "#..O....#", "#.....G.#", "#......O#", "#########")
+blocks = PackedStringArray("7,4", "4,4")

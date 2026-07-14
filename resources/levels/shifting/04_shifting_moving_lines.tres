@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"shifting_moving_lines"
+display_name = "Moving Lines"
+hint = "Move the blocks into stops that reshape your later slides."
+par_moves = 7
+solution = "LDLUULU"
+grid = PackedStringArray("#######", "#G....#", "#.....#", "#...O.#", "#O.OO.#", "#O..SO#", "#...O.#", "#######")
+blocks = PackedStringArray("2,5", "2,6")

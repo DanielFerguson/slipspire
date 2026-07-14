@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"powder_return_track"
+display_name = "Return Track"
+hint = "A Powder line can be useful more than once."
+par_moves = 5
+solution = "DLDRR"
+grid = PackedStringArray("######", "#..OS#", "#....#", "#PPGO#", "#....#", "#....#", "######")

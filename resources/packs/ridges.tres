@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/ridges/01_ridge_low_side.tres" id="2_ridge_low_side"]
+[ext_resource type="Resource" path="res://resources/levels/ridges/02_ridge_two_faces.tres" id="3_ridge_two_faces"]
+[ext_resource type="Resource" path="res://resources/levels/ridges/03_ridge_crossing_lines.tres" id="4_ridge_crossing_lines"]
+[ext_resource type="Resource" path="res://resources/levels/ridges/04_ridge_switchback_slope.tres" id="5_ridge_switchback_slope"]
+[ext_resource type="Resource" path="res://resources/levels/ridges/05_ridge_high_pass.tres" id="6_ridge_high_pass"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"ridges"
+display_name = "Ridges"
+status = "preview"
+levels = Array[Resource]([ExtResource("2_ridge_low_side"), ExtResource("3_ridge_two_faces"), ExtResource("4_ridge_crossing_lines"), ExtResource("5_ridge_switchback_slope"), ExtResource("6_ridge_high_pass")])

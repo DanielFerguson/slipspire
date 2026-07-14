@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/shifting/01_shifting_first_push.tres" id="2_shifting_first_push"]
+[ext_resource type="Resource" path="res://resources/levels/shifting/02_shifting_make_space.tres" id="3_shifting_make_space"]
+[ext_resource type="Resource" path="res://resources/levels/shifting/03_shifting_twin_shift.tres" id="4_shifting_twin_shift"]
+[ext_resource type="Resource" path="res://resources/levels/shifting/04_shifting_moving_lines.tres" id="5_shifting_moving_lines"]
+[ext_resource type="Resource" path="res://resources/levels/shifting/05_shifting_blockade.tres" id="6_shifting_blockade"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"shifting"
+display_name = "Shifting Blocks"
+status = "preview"
+levels = Array[Resource]([ExtResource("2_shifting_first_push"), ExtResource("3_shifting_make_space"), ExtResource("4_shifting_twin_shift"), ExtResource("5_shifting_moving_lines"), ExtResource("6_shifting_blockade")])

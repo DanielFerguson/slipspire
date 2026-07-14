@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"narrowing_orbit"
+display_name = "Narrowing Orbit"
+hint = "Each orbit should leave you on a more useful line."
+par_moves = 12
+solution = "URULDLURDLDL"
+grid = PackedStringArray("##########", "#..O.....#", "#O.......#", "#.......O#", "#.....O..#", "#....O...#", "##..O..O.#", "#...OG...#", "#..S.OO..#", "##########")

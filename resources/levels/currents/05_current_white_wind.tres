@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"current_white_wind"
+display_name = "White Wind"
+hint = "Find the current order that bends a safe route through the open ice."
+par_moves = 7
+solution = "RULUURD"
+grid = PackedStringArray("########", "#......#", "#.OO..G#", "#......#", "#OO...O#", "#...O..#", "#.S....#", "#......#", "########")
+currents = PackedStringArray("6,3,L", "5,4,R", "4,1,L")
+whiteout = true

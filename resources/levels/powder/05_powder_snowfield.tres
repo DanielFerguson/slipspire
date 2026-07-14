@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"powder_snowfield"
+display_name = "Snowfield"
+hint = "Plan which Powder stop sets up the next line."
+par_moves = 6
+solution = "RRDDLL"
+grid = PackedStringArray("#########", "#S...PP.#", "#O...O.O#", "#.......#", "#...O.P.#", "#..O....#", "#.GP....#", "#########")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"crystal_weave"
+display_name = "Crystal Weave"
+hint = "Read the crystal chain one landing at a time."
+par_moves = 10
+solution = "URDLDLDLUR"
+grid = PackedStringArray("#########", "#O......#", "#.SO....#", "#......O#", "#.O..O..#", "#OO.O...#", "#.G.O...#", "#...O...#", "#########")

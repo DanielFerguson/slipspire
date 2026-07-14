@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"powder_brake_or_drift"
+display_name = "Brake or Drift"
+hint = "Crystals block your line; Powder lets you enter and stop."
+par_moves = 4
+solution = "URRD"
+grid = PackedStringArray("######", "#.PP.#", "#.SOG#", "#..OO#", "#..O.#", "#.OO.#", "######")

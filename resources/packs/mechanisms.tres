@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="IceLevelPackData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_pack_data.gd" id="1_pack"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/01_mechanism_weight_of_snow.tres" id="2_mechanism_weight_of_snow"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/02_mechanism_keep_it_open.tres" id="3_mechanism_keep_it_open"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/03_mechanism_latching_light.tres" id="4_mechanism_latching_light"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/04_mechanism_toggle_route.tres" id="5_mechanism_toggle_route"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/05_mechanism_first_rune.tres" id="6_mechanism_first_rune"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/06_mechanism_twin_seal.tres" id="7_mechanism_twin_seal"]
+[ext_resource type="Resource" path="res://resources/levels/mechanisms/07_mechanism_clockwork_vault.tres" id="8_mechanism_clockwork_vault"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"mechanisms"
+display_name = "Mechanisms"
+status = "preview"
+levels = Array[Resource]([ExtResource("2_mechanism_weight_of_snow"), ExtResource("3_mechanism_keep_it_open"), ExtResource("4_mechanism_latching_light"), ExtResource("5_mechanism_toggle_route"), ExtResource("6_mechanism_first_rune"), ExtResource("7_mechanism_twin_seal"), ExtResource("8_mechanism_clockwork_vault")])

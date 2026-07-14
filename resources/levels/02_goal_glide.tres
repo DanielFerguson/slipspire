@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"goal_glide"
+display_name = "Goal Glide"
+hint = "Find the wall that lines you up with the goal."
+par_moves = 2
+solution = "UL"
+grid = PackedStringArray("#######", "#.G...#", "#.....#", "#.O...#", "#..O.S#", "#..O..#", "#######")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"mechanism_first_rune"
+display_name = "First Rune"
+hint = "Collect the rune before the sealed goal will accept you."
+par_moves = 5
+solution = "DRULR"
+grid = PackedStringArray("#######", "#..O..#", "#.....#", "#...SO#", "#O...G#", "#.....#", "#######")
+runes = PackedStringArray("rune_1@3,4")
+goal_requires = PackedStringArray("rune_1")

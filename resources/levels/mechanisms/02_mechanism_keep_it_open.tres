@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"mechanism_keep_it_open"
+display_name = "Keep It Open"
+hint = "The gate stays open only while your last landing holds its switch."
+par_moves = 5
+solution = "LDLUR"
+grid = PackedStringArray("########", "#.O.SO.#", "#....G.#", "#O.....#", "########")
+pressure_switches = PackedStringArray("a@2,2")
+gates = PackedStringArray("a@4,2")

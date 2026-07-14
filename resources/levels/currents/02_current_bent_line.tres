@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"current_bent_line"
+display_name = "Bent Line"
+hint = "One swipe can follow several straight segments through the wind."
+par_moves = 4
+solution = "UURL"
+grid = PackedStringArray("#######", "#.....#", "#..G..#", "#....O#", "#O....#", "#..S..#", "#######")
+currents = PackedStringArray("3,3,R", "5,1,D", "5,4,L")

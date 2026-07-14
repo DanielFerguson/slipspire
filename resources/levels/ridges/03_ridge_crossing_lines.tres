@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="IceLevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
+
+[resource]
+script = ExtResource("1_level")
+id = &"ridge_crossing_lines"
+display_name = "Crossing Lines"
+hint = "Use each ridge in the direction its slope permits."
+par_moves = 6
+solution = "RUDLRU"
+grid = PackedStringArray("#########", "#O..G.O.#", "#.......#", "#O.OO...#", "#O.OS...#", "#########")
+ridges = PackedStringArray("7,2,D", "4,2,R")
