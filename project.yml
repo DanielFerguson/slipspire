@@ -1,0 +1,51 @@
+name: Slipspire
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    DEVELOPMENT_TEAM: GZ7Q8532PQ
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: 2
+    TARGETED_DEVICE_FAMILY: 1
+    SUPPORTS_MACCATALYST: NO
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+targets:
+  Slipspire:
+    type: application
+    platform: iOS
+    sources:
+      - path: Core
+      - path: App
+        excludes:
+          - Courses
+          - Artwork
+          - Info.plist
+      - path: App/Courses
+        type: folder
+        buildPhase: resources
+      - path: App/Artwork
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.danielferguson.slipspire
+        TARGETED_DEVICE_FAMILY: 1
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_PREVIEWS: YES
+schemes:
+  Slipspire:
+    build:
+      targets:
+        Slipspire: all
+    run:
+      config: Debug
+    archive:
+      config: Release
