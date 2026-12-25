@@ -1,7 +1,7 @@
 schema: ice-level/1
 id: first_glide
 name: First Glide
-hint: Swipe right. The goal stops you as soon as you reach it.
+hint: The beacon is already on your row.
 tags: tutorial, goal_stop
 expect_moves: 1
 expect_optimal_routes: 1

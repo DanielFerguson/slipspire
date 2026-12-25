@@ -1,7 +1,7 @@
 schema: ice-level/1
 id: goal_glide
 name: Goal Glide
-hint: Find the wall that lines you up with the goal.
+hint: The long wall above you lines up with the beacon.
 tags: tutorial, alignment
 expect_moves: 2
 expect_optimal_routes: 1

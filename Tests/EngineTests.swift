@@ -4,7 +4,7 @@ import Testing
 
 private func foundation() throws -> [Course] {
     let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-    return try Campaign.read(root.appendingPathComponent("App/Courses"))
+    return try Campaign.read(root.appendingPathComponent("App/Courses")).filter { $0.chapterID == "foundation" }
 }
 
 // Independent routes from the original Godot authoring report at add35f6.
@@ -54,7 +54,7 @@ func originalSolution(_ index: Int) throws {
             let end = moves.reduce(p) { course.glide(from: $0, toward: $1) }
             #expect(end == course.goal)
         }
-        #expect(trapped == (course.id == "switchback" ? 4 : 0))
+        #expect(trapped == 0)
     }
 }
 
@@ -72,7 +72,7 @@ func originalSolution(_ index: Int) throws {
     #expect(!run.clean && run.position == first.start && run.count == 0)
     run.move(.down)
     run.restart()
-    #expect(!run.clean && run.count == 0)
+    #expect(run.clean && run.count == 0)
     let second = try foundation()[1]
     run = Attempt(second)
     run.move(.up)
@@ -132,7 +132,7 @@ func originalSolution(_ index: Int) throws {
     #expect(store.load() == progress)
     #expect(store.load().resume(in: courses)?.1.bookmark == first.bookmark)
     store.write(progress)
-    defaults.set(Data("bad".utf8), forKey: "slipspire.foundation.v1")
+    defaults.set(Data("bad".utf8), forKey: ProgressStore.key)
     #expect(store.load() == progress)
     let bogus = Attempt.Bookmark(id: courses[0].id, moves: [.left], clean: true)
     #expect(Attempt(restoring: bogus, on: courses[0]) == nil)
@@ -146,5 +146,60 @@ func originalSolution(_ index: Int) throws {
                       "wrong par": (": 1",": 2"), "ragged": ("S.G","SG"), "unreachable": ("S.G","S#G")][bad]!
         let board = source.replacingOccurrences(of: change.0, with: change.1)
         #expect(throws: Campaign.Invalid.self) { try Campaign.parse(board, id: "demo") }
+    }
+}
+
+@Test func swipeReleaseCanCancelOrChangeItsMind() {
+    let id = UUID()
+    var swipe = Swipe(attempt: id, count: 1)
+    swipe.update(dx: 55, dy: 1, sensitivity: .standard)
+    #expect(swipe.selected(in: id, count: 1) == .right)
+    swipe.update(dx: 42, dy: 43, sensitivity: .standard)
+    #expect(swipe.selected(in: id, count: 1) == nil)
+    swipe.update(dx: -72, dy: 4, sensitivity: .standard)
+    #expect(swipe.selected(in: id, count: 1) == .left)
+    #expect(swipe.selected(in: UUID(), count: 1) == nil)
+    #expect(swipe.selected(in: id, count: 2) == nil)
+    swipe.update(dx: 2, dy: 1, sensitivity: .standard)
+    #expect(swipe.selected(in: id, count: 1) == nil)
+}
+
+@Test func foundationOpeningsAndConvergingPaths() throws {
+    let courses = try foundation()
+    for path: [Direction] in [[.right, .down, .left], [.down, .right, .down]] {
+        var run = Attempt(courses[2])
+        for direction in path { run.move(direction) }
+        #expect(run.won && run.count == run.course.par)
+    }
+    for (index, options) in [(7, [Direction.right, .down]), (8, [.up, .down, .left])] {
+        let course = courses[index]
+        for direction in options {
+            let slide = course.slide(from: course.initial, toward: direction)
+            #expect(slide.moved && !slide.failed)
+            #expect(course.solution(from: slide.state) != nil)
+        }
+    }
+}
+
+@Test func summitIsACompleteDifficultyRamp() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    let summit = try Campaign.read(root.appendingPathComponent("App/Courses")).filter { $0.chapterID == "summit" }
+    #expect(summit.map(\.par) == [8, 10, 12, 14, 16, 18])
+    for course in summit {
+        var run = Attempt(course)
+        let options = Direction.allCases.filter { course.slide(from: run.state, toward: $0).moved }
+        #expect(options.count >= 2)
+        var touched: Set<Square> = []
+        let solution = try #require(course.solution(from: run.state))
+        for step in solution {
+            let slide = course.slide(from: run.state, toward: step)
+            touched.formUnion(slide.path)
+            run.move(step)
+        }
+        #expect(run.won && course.optimalRoutes == 1 && course.traps == 0)
+        #expect(course.powder.isSubset(of: touched))
+        #expect(Set(course.currents.keys).isSubset(of: touched))
+        #expect(Set(course.gates.keys).isSubset(of: touched))
+        #expect(Set(course.runes.keys).isSubset(of: touched))
     }
 }

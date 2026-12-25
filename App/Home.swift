@@ -5,7 +5,7 @@ struct Home: View {
     @Environment(\.accessibilityReduceMotion) private var systemReduced
     @State private var floating = false
 
-    private var canResume: Bool { game.progress.resume(in: game.courses) != nil }
+    private var canResume: Bool { game.resumeIndex != nil }
     private var playName: String {
         if canResume { return "Resume" }
         if game.allClear { return "Choose a course" }
@@ -14,7 +14,10 @@ struct Home: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let compact = proxy.size.height < 670
+            let compact = proxy.size.height < 690
+            let focus = game.courses[game.nextIndex]
+            let chapter = game.chapters[game.chapterIndex(game.nextIndex)]
+            let cleared = chapter.range.filter { game.progress.records[game.courses[$0].id] != nil }.count
             let reduce = game.progress.options.reducedMotion || systemReduced
             VStack(spacing: 0) {
                 HStack {
@@ -38,7 +41,7 @@ struct Home: View {
                         .shadow(color: Color(red: 0, green: 0.38, blue: 0.68), radius: 0, y: 4)
                         .shadow(color: .cyan.opacity(0.36), radius: 20)
                         .accessibilityLabel("Slipspire")
-                    Text("Plan the angle. Commit to the glide.")
+                    Text(game.allClear && !canResume ? "Every beacon lit." : (game.cleared > 0 || canResume ? focus.name : "Find your line. Reach the beacon."))
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(Color.frost).lineLimit(1).minimumScaleFactor(0.8)
                 }
@@ -47,15 +50,15 @@ struct Home: View {
                 VStack(spacing: compact ? 20 : 30) {
                     VStack(spacing: 12) {
                         HStack {
-                            Text("Foundation").iceLabel()
+                            Text(chapter.title).iceLabel()
                             Spacer()
-                            Text("\(game.cleared) / \(game.courses.count) cleared")
+                            Text("\(cleared) / \(chapter.range.count) cleared")
                                 .font(.system(size: 15, weight: .bold, design: .rounded))
                                 .foregroundStyle(Color.mintIce)
                         }
                         HStack(spacing: 4) {
-                            ForEach(game.courses.indices, id: \.self) { index in
-                                Capsule().fill(index < game.cleared ? Color.mintIce : Color.frost.opacity(0.20))
+                            ForEach(chapter.range, id: \.self) { index in
+                                Capsule().fill(game.progress.records[game.courses[index].id] != nil ? Color.mintIce : Color.frost.opacity(0.20))
                                     .frame(height: 7)
                             }
                         }
@@ -64,16 +67,17 @@ struct Home: View {
                     .padding(.horizontal, 4)
 
                     PrimaryButton(label: playName, systemImage: "play.fill") {
-                        if game.allClear && !canResume { game.page = .courses }
-                        else { game.play(game.nextIndex, resume: true) }
+                        if game.allClear && !canResume { game.showCourses(at: game.nextIndex) }
+                        else { game.play(game.nextIndex) }
                     }
                     .accessibilityIdentifier("start")
 
                     HStack(spacing: 0) {
-                        Button { game.page = .courses } label: {
+                        Button { game.showCourses(at: game.nextIndex) } label: {
                             Label("Courses", systemImage: "square.grid.2x2.fill")
                                 .frame(maxWidth: .infinity, minHeight: 48)
                         }
+                        .accessibilityIdentifier("courseList")
                         Rectangle().fill(.white.opacity(0.22)).frame(width: 1, height: 21)
                         Button { game.sheet = .instructions } label: {
                             Label("How to play", systemImage: "questionmark.circle.fill")
@@ -90,6 +94,7 @@ struct Home: View {
             .padding(.horizontal, 22)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .onAppear { floating = true }
     }
 
@@ -104,7 +109,7 @@ struct Home: View {
                 .frame(width: side * 0.67, height: side * 0.083)
                 .offset(y: side * 0.445)
                 .blur(radius: 2)
-            Art("home-mascot-v1")
+            Art(game.allClear ? "victory-mascot-v1" : "home-mascot-v1")
                 .rotationEffect(.degrees(floating ? 5 : -4))
                 .shadow(color: .cyan.opacity(0.30), radius: 18)
                 .offset(y: floating ? -7 : 2)
@@ -115,95 +120,5 @@ struct Home: View {
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)
-    }
-}
-
-
-struct CourseList: View {
-    @Environment(Session.self) private var game
-
-    var body: some View {
-        GeometryReader { proxy in
-            let compact = proxy.size.height < 690
-            let gap: CGFloat = compact ? 7 : 11
-            let bannerHeight = min(proxy.size.width / 3, proxy.size.height * (compact ? 0.13 : 0.15))
-            VStack(spacing: gap) {
-                HStack {
-                    RoundButton(symbol: "chevron.left", title: "Home") { game.page = .home }
-                    Text("Courses").font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .lineLimit(1).minimumScaleFactor(0.74)
-                    Spacer()
-                    StarTotal()
-                }
-                Art.image("foundation-banner-v1")
-                    .resizable().scaledToFill()
-                    .frame(width: proxy.size.width, height: bannerHeight)
-                    .overlay {
-                        LinearGradient(colors: [.clear, .polar.opacity(0.96)], startPoint: .center, endPoint: .bottom)
-                    }
-                    .overlay(alignment: .bottomTrailing) {
-                        HStack(spacing: 10) {
-                            Text("Foundation").font(.system(size: 19, weight: .heavy, design: .rounded))
-                            Text("\(game.cleared) / \(game.courses.count)")
-                                .font(.system(size: 16, weight: .bold, design: .rounded))
-                                .foregroundStyle(Color.mintIce)
-                        }
-                        .padding(.horizontal, 15)
-                        .padding(.bottom, 9)
-                    }
-                    .clipShape(.rect(cornerRadius: 17))
-                ForEach(0..<(game.courses.count / 2), id: \.self) { row in
-                    HStack(spacing: gap) {
-                        card(row * 2, compact: compact)
-                        card(row * 2 + 1, compact: compact)
-                    }
-                    .frame(maxHeight: .infinity)
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 9)
-        .padding(.bottom, 12)
-    }
-
-    private func card(_ i: Int, compact: Bool) -> some View {
-        let course = game.courses[i]
-        let record = game.progress.records[course.id]
-        let locked = i > game.cleared
-        let current = i == game.nextIndex && !game.allClear
-        return Button { game.play(i) } label: {
-            VStack(alignment: .leading, spacing: compact ? 2 : 5) {
-                HStack {
-                    Text(String(format: "%02d", i + 1))
-                        .font(.system(size: 14, weight: .black, design: .rounded))
-                        .foregroundStyle(current ? Color.mintIce : .frost)
-                    Spacer()
-                    if let record {
-                        HStack(spacing: 3) {
-                            ForEach(0..<3, id: \.self) { index in
-                                let earned = [true, record.best <= course.par, record.clean][index]
-                                Image(systemName: earned ? "star.fill" : "star")
-                                    .foregroundStyle(earned ? Color.sun : .frost.opacity(0.6))
-                            }
-                        }.font(.system(size: 13))
-                    } else {
-                        Image(systemName: locked ? "lock.fill" : "play.fill")
-                            .font(.system(size: 13)).foregroundStyle(locked ? Color.frost : .mintIce)
-                    }
-                }
-                Text(course.name).font(.system(size: compact ? 16 : 18, weight: .bold, design: .rounded))
-                    .lineLimit(1).minimumScaleFactor(0.65)
-                Text("Target \(course.par)" + (record.map { "  ·  Best \($0.best)" } ?? ""))
-                    .foregroundStyle(Color.frost).font(.system(size: compact ? 12 : 13, weight: .semibold))
-                    .lineLimit(1).minimumScaleFactor(0.78)
-            }
-            .padding(.horizontal, compact ? 10 : 14)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .iceGlass(15)
-            .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(current ? Color.mintIce : .clear, lineWidth: 2))
-        }
-        .buttonStyle(Press())
-        .disabled(locked)
-        .accessibilityLabel("Course \(i + 1), \(course.name). " + (locked ? "Locked" : "Target \(course.par). \(record?.medals(course) ?? 0) stars"))
     }
 }

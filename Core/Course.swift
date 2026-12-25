@@ -1,6 +1,6 @@
 import Foundation
 
-struct Square: Hashable, Sendable {
+struct Square: Hashable, Codable, Sendable {
     let x: Int
     let y: Int
 
@@ -30,6 +30,32 @@ enum Direction: String, CaseIterable, Codable, Sendable {
     }
 }
 
+struct PuzzleState: Hashable, Codable, Sendable {
+    var position: Square
+    var won = false
+    var blocks: Set<Square> = []
+    var cracked: Set<Square> = []
+    var toggled: Set<String> = []
+    var collected: Set<String> = []
+    var pressure: String?
+
+    func gateOpen(_ group: String) -> Bool {
+        pressure == group || toggled.contains(group)
+    }
+}
+
+struct Slide: Equatable, Sendable {
+    enum Failure: Sendable { case fragile, loop }
+
+    var state: PuzzleState
+    var path: [Square] = []
+    var blockOrigin: Square?
+    var blockPath: [Square] = []
+    var failure: Failure?
+    var moved: Bool { !path.isEmpty }
+    var failed: Bool { failure != nil }
+}
+
 struct Course: Identifiable, Sendable {
     let id: String
     let name: String
@@ -41,90 +67,155 @@ struct Course: Identifiable, Sendable {
     let goal: Square
     let walls: Set<Square>
     let crystals: Set<Square>
+    let chapter: String
+    let chapterID: String
+    let isPreview: Bool
+    let whiteout: Bool
+    let powder: Set<Square>
+    let fragile: Set<Square>
+    let ridges: [Square: Set<Direction>]
+    let currents: [Square: Direction]
+    let pressureSwitches: [Square: String]
+    let toggleSwitches: [Square: String]
+    let gates: [Square: String]
+    let runes: [Square: String]
+    let goalRequires: Set<String>
+    let initial: PuzzleState
+    private var routes = RouteIndex()
 
-    func glide(from origin: Square, toward direction: Direction) -> Square {
+    var optimalRoutes: Int { routes.optimalRoutes }
+    var traps: Int { routes.traps }
+    var reachableStates: Int { routes.reachableStates }
+    var hasCurrentLoop: Bool { routes.hasCurrentLoop }
+
+    init(id: String, name: String, hint: String, par: Int, width: Int, height: Int,
+         start: Square, goal: Square, walls: Set<Square>, crystals: Set<Square>,
+         chapter: String = "Foundation", chapterID: String = "foundation",
+         isPreview: Bool = false, whiteout: Bool = false,
+         powder: Set<Square> = [], fragile: Set<Square> = [],
+         ridges: [Square: Set<Direction>] = [:], currents: [Square: Direction] = [:],
+         blocks: Set<Square> = [], pressureSwitches: [Square: String] = [:],
+         toggleSwitches: [Square: String] = [:], gates: [Square: String] = [:],
+         runes: [Square: String] = [:], goalRequires: Set<String> = []) {
+        self.id = id
+        self.name = name
+        self.hint = hint
+        self.par = par
+        self.width = width
+        self.height = height
+        self.start = start
+        self.goal = goal
+        self.walls = walls
+        self.crystals = crystals
+        self.chapter = chapter
+        self.chapterID = chapterID
+        self.isPreview = isPreview
+        self.whiteout = whiteout
+        self.powder = powder
+        self.fragile = fragile
+        self.ridges = ridges
+        self.currents = currents
+        self.pressureSwitches = pressureSwitches
+        self.toggleSwitches = toggleSwitches
+        self.gates = gates
+        self.runes = runes
+        self.goalRequires = goalRequires
+        initial = PuzzleState(position: start, blocks: blocks)
+        routes = RouteIndex(course: self)
+    }
+
+    func goalActive(_ state: PuzzleState) -> Bool { goalRequires.isSubset(of: state.collected) }
+
+    private func blocked(_ p: Square, in state: PuzzleState) -> Bool {
+        if !(0..<width).contains(p.x) || !(0..<height).contains(p.y)
+            || walls.contains(p) || crystals.contains(p) || state.blocks.contains(p) { return true }
+        if let group = gates[p] { return !state.gateOpen(group) }
+        return false
+    }
+
+    // A pushed block keeps its incoming heading and ignores surface triggers.
+    // It cannot cover the beacon. The player stops on the block's former cell.
+    private func push(_ origin: Square, toward d: Direction, result: inout Slide) {
         var p = origin
-        while p != goal {
-            let next = p.next(direction)
-            guard (0..<width).contains(next.x), (0..<height).contains(next.y),
-                  !walls.contains(next), !crystals.contains(next) else { break }
+        while ridges[p]?.contains(d) != true {
+            let next = p.next(d)
+            guard next != goal, !blocked(next, in: result.state) else { break }
+            result.blockPath.append(next)
             p = next
         }
-        return p
+        guard p != origin else { return }
+        result.blockOrigin = origin
+        result.state.blocks.remove(origin)
+        result.state.blocks.insert(p)
+        result.state.position = origin
+        result.path.append(origin)
     }
 
-    // One transition per swipe. A route's cost is independent of distance travelled.
-    func solution(from origin: Square) -> [Direction]? {
-        var queue: [(Square, [Direction])] = [(origin, [])]
-        var seen: Set<Square> = [origin]
-        var index = 0
-        while index < queue.count {
-            let (p, route) = queue[index]
-            if p == goal { return route }
-            index += 1
-            for direction in Direction.allCases {
-                let next = glide(from: p, toward: direction)
-                if seen.insert(next).inserted { queue.append((next, route + [direction])) }
-            }
-        }
-        return nil
-    }
-}
-
-enum Campaign {
-    enum Invalid: Error { case manifest, course(String) }
-
-    static func read(_ directory: URL) throws -> [Course] {
-        let manifest = try String(contentsOf: directory.appendingPathComponent("foundation.icepack"), encoding: .utf8)
-        let parts = manifest.components(separatedBy: "\n---\n")
-        guard parts.count == 2, parts[0].hasPrefix("schema: ice-pack/1\nid: foundation\n") else {
-            throw Invalid.manifest
-        }
-        let ids = parts[1].split(whereSeparator: \.isNewline).map(String.init)
-        guard ids.count == 12, Set(ids).count == ids.count else { throw Invalid.manifest }
-        return try ids.enumerated().map { offset, id in
-            let file = String(format: "%02d_", offset + 1) + id + ".ice"
-            let source = try String(contentsOf: directory.appendingPathComponent(file), encoding: .utf8)
-            return try parse(source, id: id)
-        }
+    private struct Heading: Hashable {
+        let state: PuzzleState
+        let direction: Direction
     }
 
-    static func parse(_ source: String, id: String) throws -> Course {
-        let parts = source.components(separatedBy: "\n---\n")
-        guard parts.count == 2 else { throw Invalid.course(id) }
-        var info: [String: String] = [:]
-        for line in parts[0].split(separator: "\n") {
-            let fields = line.components(separatedBy: ": ")
-            guard fields.count >= 2, info[fields[0]] == nil else { throw Invalid.course(id) }
-            info[fields[0]] = fields.dropFirst().joined(separator: ": ")
-        }
-        let rows = parts[1].trimmingCharacters(in: .newlines).components(separatedBy: "\n")
-        guard info["schema"] == "ice-level/1", info["status"] == "published", info["id"] == id,
-              let name = info["name"], !name.isEmpty, let hint = info["hint"], !hint.isEmpty,
-              let par = Int(info["expect_moves"] ?? ""), par > 0,
-              let width = rows.first?.count, (3...10).contains(width), (3...10).contains(rows.count),
-              rows.first == String(repeating: "#", count: width), rows.last == rows.first,
-              rows.allSatisfy({ $0.count == width && $0.first == "#" && $0.last == "#" }) else { throw Invalid.course(id) }
-
-        var start: Square?, goal: Square?
-        var walls: Set<Square> = [], crystals: Set<Square> = []
-        for (y, row) in rows.enumerated() {
-            for (x, cell) in row.enumerated() {
-                let p = Square(x: x, y: y)
-                switch cell {
-                case "#" : walls.insert(p)
-                case "O" : crystals.insert(p)
-                case "S" where start == nil: start = p
-                case "G" where goal == nil: goal = p
-                case "." : break
-                default: throw Invalid.course(id)
+    // Previews, play and the solver use this same transition. A failed move's
+    // path includes the failure cell so the caller can animate before resetting.
+    func slide(from origin: PuzzleState, toward direction: Direction) -> Slide {
+        var result = Slide(state: origin)
+        guard !origin.won, !blocked(origin.position, in: origin) else { return result }
+        var d = direction
+        var seen = Set<Heading>()
+        var freshCracks = Set<Square>()
+        while true {
+            let p = result.state.position
+            if !currents.isEmpty {
+                let heading = Heading(state: result.state, direction: d)
+                if !seen.insert(heading).inserted || seen.count > max(64, width * height * 24) {
+                    result.failure = .loop
+                    return result
                 }
             }
+            if ridges[p]?.contains(d) == true { break }
+            let next = p.next(d)
+            if result.state.blocks.contains(next) {
+                push(next, toward: d, result: &result)
+                break
+            }
+            if blocked(next, in: result.state) { break }
+            result.state.position = next
+            result.path.append(next)
+            if fragile.contains(next) {
+                if origin.cracked.contains(next) {
+                    result.failure = .fragile
+                    return result
+                }
+                freshCracks.insert(next)
+            }
+            if let group = toggleSwitches[next] {
+                if !result.state.toggled.insert(group).inserted { result.state.toggled.remove(group) }
+            }
+            if let rune = runes[next] { result.state.collected.insert(rune) }
+            if next == goal && goalActive(result.state) {
+                result.state.won = true
+                break
+            }
+            if powder.contains(next) { break }
+            if let turn = currents[next] { d = turn }
         }
-        guard let start, let goal else { throw Invalid.course(id) }
-        let course = Course(id: id, name: name, hint: hint, par: par, width: width, height: rows.count,
-                            start: start, goal: goal, walls: walls, crystals: crystals)
-        guard course.solution(from: start)?.count == par else { throw Invalid.course(id) }
-        return course
+        if result.moved {
+            // Fresh fractures and pressure change only at the end of a slide.
+            result.state.cracked.formUnion(freshCracks)
+            result.state.pressure = pressureSwitches[result.state.position]
+        }
+        return result
+    }
+
+    func solution(from state: PuzzleState) -> [Direction]? { routes.solution(from: state) }
+
+    // Only the published, stateless Foundation courses can be described by position alone.
+    func glide(from origin: Square, toward direction: Direction) -> Square {
+        slide(from: PuzzleState(position: origin, won: origin == goal), toward: direction).state.position
+    }
+
+    func solution(from origin: Square) -> [Direction]? {
+        solution(from: PuzzleState(position: origin, won: origin == goal))
     }
 }

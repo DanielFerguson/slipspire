@@ -1,7 +1,7 @@
 schema: ice-level/1
 id: crosswind
 name: Crosswind
-hint: Sometimes you must move away before you can close in.
+hint: The small gap beside you leads to the top edge.
 tags: indirect_route, alignment
 expect_moves: 5
 expect_optimal_routes: 1

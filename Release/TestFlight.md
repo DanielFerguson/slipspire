@@ -1,19 +1,23 @@
-# Slipspire 1.0 · Build 2
+# Slipspire 1.0 · Build 3
 
 ## Beta description
 
-Slip across the ice, use crystals to line up your turns and glide through the green beacon. The twelve Foundation puzzles start with one swipe and build to a fifteen-move finale. You can collect up to three stars on each course and pick up a puzzle where you left off.
+Slide across the ice to reach the beacon. A single swipe takes you all the way to a stopping point. Learn to turn with the wind, move blocks, cross fragile ice and open sealed routes. There are 51 puzzles in eight chapters. The seven chapters after Foundation are playable previews.
+
+Clear a course to open the next one. Three stars reward finishing, matching the shortest route and solving without Undo. Earn a Solo feather by solving without Show move. Clues are always free.
 
 ## What to test
 
-- Play the first three courses without hints. Where did you expect to stop, and where did you actually land?
-- Hold a swipe to preview a move. Try a diagonal drag, change direction before lifting your finger, then swipe toward a wall. A blocked move should leave the counter unchanged.
-- Try the direction buttons, swipe sensitivity and reduced motion in Settings. Check that the controls stay clear of the screen edges and home indicator.
-- Undo or restart, then finish a course. Replay it cleanly and check the stars and best score.
-- Leave midway through a course, quit and reopen the game. Tap Resume and check your position and move count.
+- On First Glide, hold a swipe and bring your finger back to where it started. Release. No move should count. Change direction before lifting. Only the last direction should count.
+- In Goal Glide, swipe up. Go home and replay First Glide. Quit the app, return through Courses and pick Goal Glide again. You should still be one move from the beacon.
+- After Undo, try Restart even at zero moves. The Clean star should light up again. Compare This run with All runs on the results screen.
+- Try the first board in each new chapter. Before moving, predict where the player will stop. In Currents, follow the bends. In Shifting Blocks, predict both landing squares. In Fracture, look for a warning before crossing cracked ice.
+- Try short swipes, direction buttons, Reduce Motion, large text and VoiceOver. Check the controls near the home indicator. Compare feedback with the silent switch on and off.
+- Try Whiteout in Settings after clearing a snowflake course. Replay it, leave after two moves and return. Check what stays visible.
+- If you reach Summit, tell us which combination was hardest to read. Which puzzle did you want to replay?
 
-When reporting an issue, include the course name, iPhone model, iOS version and the last swipe you made. A screenshot is helpful if the board looks wrong.
+Please include the course, phone model, iOS version and last move with any issue. A screenshot helps when reporting an unexpected landing.
 
 ## Review notes
 
-No sign-in is required. Tap Start sliding and swipe right on the board to clear First Glide. Use Next course to continue. Hints are free, and course progress stays on the device. The app has no purchases, advertising, analytics or account service.
+No sign-in, network connection, purchases, advertising or analytics. Progress stays on the phone. Start sliding and swipe right on the first board to reach the beacon. Next course continues the campaign. Tap the star counter on Home for your chapter progress. Tap Clue and then Show move for step-by-step help.

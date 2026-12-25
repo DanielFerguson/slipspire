@@ -1,0 +1,12 @@
+schema: ice-pack/2
+id: mechanisms
+name: Mechanisms
+status: preview
+---
+mechanism_weight_of_snow
+mechanism_keep_it_open
+mechanism_latching_light
+mechanism_toggle_route
+mechanism_first_rune
+mechanism_twin_seal
+mechanism_clockwork_vault

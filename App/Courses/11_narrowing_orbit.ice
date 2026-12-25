@@ -1,7 +1,7 @@
 schema: ice-level/1
 id: narrowing_orbit
 name: Narrowing Orbit
-hint: Each orbit should leave you on a more useful line.
+hint: The crystal above your start can guide you to the right edge.
 tags: orbit, long_route
 expect_moves: 12
 expect_optimal_routes: 1

@@ -1,7 +1,7 @@
 schema: ice-level/1
 id: crystal_weave
 name: Crystal Weave
-hint: Read the crystal chain one landing at a time.
+hint: The top right corner lines you up for a short drop.
 tags: chain, long_route
 expect_moves: 10
 expect_optimal_routes: 1
