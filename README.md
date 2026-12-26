@@ -102,3 +102,13 @@ xcodebuild -exportArchive -archivePath "$out/Slipspire.xcarchive" \
 ```
 
 Keep the matching archive for crash symbols. The exported IPA is for App Store Connect. Use the development build for direct device installs. [Apple’s TestFlight guide](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/) covers processing and tester access. [Beta notes](Release/TestFlight.md) are included for the first round.
+
+## Automatic release backups
+
+Archive with the shared Slipspire scheme. Its archive post-action saves the project source locally, keyed to the signed executable. With the [backup worker](Tools/Backup/README.md) installed on the release Mac, a successful App Store Connect upload in Xcode Organizer triggers a private iCloud Drive backup. This includes TestFlight uploads. Keep the archive until the worker reports verification.
+
+```sh
+/usr/bin/python3 -EsB Tools/Backup/backup.py status
+```
+
+The worker checks at login and every ten minutes while logged in. It restores the ZIP locally, checks the signature, dSYM and Git history, and verifies a fresh download from iCloud. See the [setup and recovery instructions](Tools/Backup/README.md) for command-line uploads, troubleshooting and moving to another Mac.

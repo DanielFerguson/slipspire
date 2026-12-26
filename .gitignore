@@ -12,3 +12,4 @@ xcuserdata/
 *.mobileprovision
 *.p8
 *.p12
+__pycache__/

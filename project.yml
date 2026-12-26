@@ -66,3 +66,9 @@ schemes:
       config: Debug
     archive:
       config: Release
+      postActions:
+        - name: Save Slipspire source for release backup
+          settingsTarget: Slipspire
+          script: |
+            set -eu
+            /usr/bin/python3 -EsB "$SRCROOT/Tools/Backup/backup.py" capture "$SRCROOT" "$ARCHIVE_PATH"
