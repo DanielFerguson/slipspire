@@ -5,3 +5,10 @@ artifacts/
 xcuserdata/
 *.xcuserstate
 .DS_Store
+*.ipa
+*.xcarchive/
+*.dSYM/
+*.xcresult/
+*.mobileprovision
+*.p8
+*.p12

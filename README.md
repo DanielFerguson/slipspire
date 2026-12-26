@@ -1,8 +1,23 @@
 # Slipspire for iPhone
 
-Native Swift 6 and SwiftUI for iPhone, iOS 17 and later. Drag to aim. The skater follows your finger with their eyes. Lift to commit or slide back to cancel. Swipe again during travel to make the next turn at impact. Reach the mint beacon. The first course takes one swipe to the right.
+Slipspire is a sliding puzzle game with 51 courses across eight chapters. Swipe to glide across the ice. You can’t steer until you stop, so the crystal blocking your path might be exactly what you need to reach the beacon.
+
+<p>
+  <img src="Release/Screenshots/1206x2622/01-Deep-Powder.png" width="24%" alt="Deep Powder, where snowflakes stop the skater">
+  <img src="Release/Screenshots/1206x2622/02-Cascade.png" width="24%" alt="Cascade, where wind bends a glide around crystals">
+  <img src="Release/Screenshots/1206x2622/05-Last-Crossing.png" width="24%" alt="Last Crossing, with cracked ice below the skater">
+  <img src="Release/Screenshots/1206x2622/06-Twin-Seal.png" width="24%" alt="Twin Seal, with two runes guarding the beacon">
+</p>
+
+[Project](https://danferg.com/projects/slipspire) · [Support](https://danferg.com/slipspire/support) · [Privacy](https://danferg.com/slipspire/privacy) · [App Store listing and screenshots](Release/AppStore.md)
+
+## Run the game
+
+The game uses Swift 6 and SwiftUI and runs on iPhones with iOS 17 or later. The tag `ios-1.0-build-6` identifies the source submitted to Apple for version 1.0.
 
 Open `Slipspire.xcodeproj`, select the Slipspire scheme and choose an iPhone. Xcode manages signing for `com.danielferguson.slipspire`. The game runs offline with no external runtime dependencies. For changes to targets, files or version numbers, update `project.yml` and regenerate with `xcodegen generate`.
+
+The first course takes one swipe to the right. Drag to aim and watch the skater’s eyes. Lift to commit or slide back to cancel. Swipe again during a glide to turn as soon as the skater stops.
 
 ## Campaign
 

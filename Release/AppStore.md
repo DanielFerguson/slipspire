@@ -11,12 +11,17 @@
 | Subtitle | Ice puzzles in 51 courses |
 | Platform | iPhone |
 | Bundle ID | com.danielferguson.slipspire |
-| Suggested SKU for a new record | SLIPSPIRE-IOS |
+| SKU | SLIPSPIRE-IOS |
+| Apple ID | 6852276407 |
 | Category | Games, Puzzle |
 | Language | English (Australia) |
 | Support | https://danferg.com/slipspire/support |
 | Privacy | https://danferg.com/slipspire/privacy |
 | Marketing | https://danferg.com/projects/slipspire |
+
+## Screenshots
+
+Version 1.0 uses eight [iPhone 16 Pro screenshots](Screenshots/1206x2622) in filename order. Apple scales these for the other iPhone display sizes. The [iPhone 16 Pro Max set](Screenshots/1320x2868) captures the same scenes at the larger native resolution.
 
 ## Promotional text
 
@@ -50,10 +55,8 @@ Tap Start sliding and swipe right on the first board. Tap Next course and swipe 
 
 The gear opens Settings. Direction buttons, swipe sensitivity, Reduce motion, sound and haptics are configurable. Support and privacy links are in Settings. Progress and preferences are stored locally. Whiteout becomes available on marked courses after clearing them.
 
-## Submission checklist
+## Release notes
 
-- Use an existing App Store Connect record if the bundle ID is already registered. Confirm seller, copyright and review contact in the account.
-- Verify both support and privacy links on the public site before uploading. Confirm the privacy answers and content rights with the account holder.
-- Confirm age rating and territories. Set the price to Free and select manual release. Complete any required regional disclosures in App Store Connect.
-- Upload the signed distribution build. After Apple processes it, select that build, add the ordered portrait PNGs and check the listing on iPhone.
-- Add the version to App Review, submit it and confirm the resulting status in App Store Connect. Leave the public release to Dan.
+Build 6 was submitted for review on 26 December 2026. The source is tagged `ios-1.0-build-6`. Keep the matching Xcode archive and signing material outside the repository.
+
+The submission uses the Data Not Collected privacy label and a 4+ global age rating, subject to regional ratings. The game is free in all selected storefronts. Mainland China and Vietnam are excluded pending the required documentation. New storefronts require a separate availability check.
