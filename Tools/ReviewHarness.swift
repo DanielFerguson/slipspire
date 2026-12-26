@@ -118,7 +118,7 @@ struct Review {
         try snapshot("Courses")
         try snapshot("SmallCourses", 375, 647)
         session.showCourses(at: 12)
-        try snapshot("Preview")
+        try snapshot("PowderCourses")
         var moves = 0
         for i in courses.indices {
             let course = courses[i]
@@ -135,7 +135,7 @@ struct Review {
                 try snapshot("LargeText", 375, 647, type: .accessibility3, verifyBoard: true)
                 session.progress.options.showArrows = false
             }
-            if session.chapterEnd && course.isPreview {
+            if session.chapterEnd && course.whiteout {
                 try snapshot(course.chapterID, verifyBoard: course.goalRequires.isEmpty)
             }
             let route = course.solution(from: session.run.state)!

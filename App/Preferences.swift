@@ -61,6 +61,14 @@ struct Preferences: View {
                         NavigationLink {
                             List { rules }.scrollContentBackground(.hidden).background(Color.polar).navigationTitle("How to play")
                         } label: { Label("How to play", systemImage: "questionmark.circle") }
+                        Link(destination: URL(string: "https://danferg.com/slipspire/support")!) {
+                            Label("Slipspire support", systemImage: "envelope")
+                        }
+                        .accessibilityIdentifier("support-link")
+                        Link(destination: URL(string: "https://danferg.com/slipspire/privacy")!) {
+                            Label("Privacy policy", systemImage: "hand.raised")
+                        }
+                        .accessibilityIdentifier("privacy-link")
                     } footer: {
                         HStack {
                             Art("settings-mascot-v1").frame(width: 50, height: 50)

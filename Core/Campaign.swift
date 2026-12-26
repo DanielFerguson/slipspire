@@ -7,7 +7,7 @@ enum Campaign {
         let id: String
         let name: String
         let count: Int
-        var preview: Bool { id != "foundation" }
+        var usesPackV2: Bool { id != "foundation" }
     }
 
     private static let packs = [
@@ -28,11 +28,11 @@ enum Campaign {
             let url = directory.appendingPathComponent(pack.id + ".icepack")
             let manifest = try String(contentsOf: url, encoding: .utf8)
             let (headers, ids) = try document(manifest, error: .manifest)
-            var expected = ["schema": pack.preview ? "ice-pack/2" : "ice-pack/1",
-                            "id": pack.id, "name": pack.preview ? pack.name : "Foundation Campaign"]
-            if pack.preview { expected["status"] = "preview" }
+            var expected = ["schema": pack.usesPackV2 ? "ice-pack/2" : "ice-pack/1",
+                            "id": pack.id, "name": pack.usesPackV2 ? pack.name : "Foundation Campaign"]
+            if pack.usesPackV2 { expected["status"] = "published" }
             guard headers == expected, ids.count == pack.count else { throw Invalid.manifest }
-            let folder = pack.preview ? directory.appendingPathComponent(pack.id) : directory
+            let folder = pack.usesPackV2 ? directory.appendingPathComponent(pack.id) : directory
             for (offset, id) in ids.enumerated() {
                 guard identifier(id), seen.insert(id).inserted else { throw Invalid.manifest }
                 let file = String(format: "%02d_", offset + 1) + id + ".ice"
@@ -85,9 +85,9 @@ enum Campaign {
         let error = Invalid.course(id)
         let (info, rows) = try document(source, error: error)
         let advanced = info["schema"] == "ice-level/2"
-        guard info["schema"] == "ice-level/1" || (advanced && pack.preview),
+        guard info["schema"] == "ice-level/1" || (advanced && pack.usesPackV2),
               Set(info.keys).isSubset(of: advanced ? baseKeys.union(extraKeys) : baseKeys),
-              info["status"] == (pack.preview ? "preview" : "published"),
+              info["status"] == "published",
               identifier(id), info["id"] == id,
               let name = info["name"], let hint = info["hint"],
               let par = Int(info["expect_moves"] ?? ""), par > 0,
@@ -97,7 +97,7 @@ enum Campaign {
               rows.allSatisfy({ $0.count == width && $0.first == "#" && $0.last == "#" }) else { throw error }
         if let seed = info["generator_seed"], Int(seed) == nil { throw error }
         let tags = parts(info["tags"])
-        guard tags.allSatisfy(identifier), Set(tags).count == tags.count else { throw error }
+        guard !tags.contains("developer_preview"), tags.allSatisfy(identifier), Set(tags).count == tags.count else { throw error }
 
         var start: Square?, goal: Square?
         var walls: Set<Square> = [], crystals: Set<Square> = []
@@ -110,7 +110,7 @@ enum Campaign {
                 case "O": crystals.insert(p)
                 case "S" where start == nil: start = p
                 case "G" where goal == nil: goal = p
-                case "P" where pack.preview: powder.insert(p)
+                case "P" where pack.usesPackV2: powder.insert(p)
                 case "F" where advanced: fragile.insert(p)
                 case ".": ice.insert(p)
                 default: throw error
@@ -175,7 +175,7 @@ enum Campaign {
 
         let course = Course(id: id, name: name, hint: hint, par: par, width: width, height: rows.count,
                             start: start, goal: goal, walls: walls, crystals: crystals,
-                            chapter: pack.name, chapterID: pack.id, isPreview: pack.preview, whiteout: whiteout,
+                            chapter: pack.name, chapterID: pack.id, whiteout: whiteout,
                             powder: powder, fragile: fragile, ridges: ridges, currents: currents, blocks: blocks,
                             pressureSwitches: pressure, toggleSwitches: toggles, gates: gates, runes: runes,
                             goalRequires: Set(requires))

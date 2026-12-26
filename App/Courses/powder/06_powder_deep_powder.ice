@@ -2,8 +2,8 @@ schema: ice-level/2
 id: powder_deep_powder
 name: Deep Powder
 hint: Save the pair above the beacon until the end.
-status: preview
-tags: powder, exam, developer_preview
+status: published
+tags: powder, exam
 expect_moves: 8
 expect_optimal_routes: 1
 expect_max_traps: 0

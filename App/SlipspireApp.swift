@@ -24,7 +24,6 @@ struct Chapter: Identifiable {
     let id: String
     let title: String
     let range: Range<Int>
-    let preview: Bool
 
     static func collect(_ courses: [Course]) -> [Chapter] {
         var groups: [Chapter] = []
@@ -32,7 +31,7 @@ struct Chapter: Identifiable {
         while i < courses.count {
             let first = courses[i]
             let end = courses[i...].firstIndex { $0.chapterID != first.chapterID } ?? courses.count
-            groups.append(Chapter(id: first.chapterID, title: first.chapter, range: i..<end, preview: first.isPreview))
+            groups.append(Chapter(id: first.chapterID, title: first.chapter, range: i..<end))
             i = end
         }
         return groups

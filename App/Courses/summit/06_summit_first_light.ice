@@ -2,7 +2,7 @@ schema: ice-level/2
 id: summit_first_light
 name: First Light
 hint: Open the gate early. Return to the snow after taking both runes.
-status: preview
+status: published
 tags: summit, challenge
 expect_moves: 18
 expect_optimal_routes: 1

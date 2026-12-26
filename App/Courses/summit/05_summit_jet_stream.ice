@@ -2,7 +2,7 @@ schema: ice-level/2
 id: summit_jet_stream
 name: Jet Stream
 hint: Ride the same current twice, once before the runes and once after.
-status: preview
+status: published
 tags: summit, challenge
 expect_moves: 16
 expect_optimal_routes: 1

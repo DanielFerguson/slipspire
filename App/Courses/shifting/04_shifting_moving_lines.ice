@@ -2,8 +2,8 @@ schema: ice-level/2
 id: shifting_moving_lines
 name: Moving Lines
 hint: Look for two pushes near the lower left corner.
-status: preview
-tags: blocks, combine, developer_preview
+status: published
+tags: blocks, combine
 expect_moves: 7
 expect_optimal_routes: 1
 expect_max_traps: 0

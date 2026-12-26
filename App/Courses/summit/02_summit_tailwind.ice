@@ -2,7 +2,7 @@ schema: ice-level/2
 id: summit_tailwind
 name: Tailwind
 hint: The lower drift sets up a long climb along the left wall.
-status: preview
+status: published
 tags: summit, challenge
 expect_moves: 10
 expect_optimal_routes: 1

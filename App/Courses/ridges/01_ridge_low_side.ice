@@ -2,8 +2,8 @@ schema: ice-level/2
 id: ridge_low_side
 name: Low Side
 hint: Let the bank stop you, then go around its left end.
-status: preview
-tags: ridges, demonstrate, developer_preview
+status: published
+tags: ridges, demonstrate
 expect_moves: 4
 expect_optimal_routes: 1
 expect_max_traps: 0

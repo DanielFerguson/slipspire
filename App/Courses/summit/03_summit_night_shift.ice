@@ -2,7 +2,7 @@ schema: ice-level/2
 id: summit_night_shift
 name: Night Shift
 hint: The switch changes the gate each time you cross it.
-status: preview
+status: published
 tags: summit, challenge
 expect_moves: 12
 expect_optimal_routes: 1

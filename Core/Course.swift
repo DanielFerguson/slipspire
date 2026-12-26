@@ -69,7 +69,6 @@ struct Course: Identifiable, Sendable {
     let crystals: Set<Square>
     let chapter: String
     let chapterID: String
-    let isPreview: Bool
     let whiteout: Bool
     let powder: Set<Square>
     let fragile: Set<Square>
@@ -91,7 +90,7 @@ struct Course: Identifiable, Sendable {
     init(id: String, name: String, hint: String, par: Int, width: Int, height: Int,
          start: Square, goal: Square, walls: Set<Square>, crystals: Set<Square>,
          chapter: String = "Foundation", chapterID: String = "foundation",
-         isPreview: Bool = false, whiteout: Bool = false,
+         whiteout: Bool = false,
          powder: Set<Square> = [], fragile: Set<Square> = [],
          ridges: [Square: Set<Direction>] = [:], currents: [Square: Direction] = [:],
          blocks: Set<Square> = [], pressureSwitches: [Square: String] = [:],
@@ -109,7 +108,6 @@ struct Course: Identifiable, Sendable {
         self.crystals = crystals
         self.chapter = chapter
         self.chapterID = chapterID
-        self.isPreview = isPreview
         self.whiteout = whiteout
         self.powder = powder
         self.fragile = fragile

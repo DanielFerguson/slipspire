@@ -1,7 +1,7 @@
 schema: ice-pack/2
 id: summit
 name: Summit
-status: preview
+status: published
 ---
 summit_snow_shelf
 summit_tailwind

@@ -1,21 +1,21 @@
-# Slipspire 1.0 · Build 4
+# Slipspire 1.0 · Build 6
 
 ## Beta description
 
-Slide across the ice to reach the beacon. A single swipe takes you all the way to a stopping point. Learn to turn with the wind, move blocks, cross fragile ice and open sealed routes. There are 51 puzzles in eight chapters. The seven chapters after Foundation are playable previews.
+Slide across the ice to reach the beacon. A single swipe takes you all the way to a stopping point. Learn to turn with the wind, move blocks, cross fragile ice and open sealed routes. There are 51 puzzles in eight chapters. All eight chapters unlock in sequence.
 
 Clear a course to open the next one. Three stars reward finishing, matching the shortest route and solving without Undo. Earn a Solo feather by solving without Show move. Clues are always free.
 
-## New in Build 4
+## New in Build 6
 
-Watch the skater lean into turns and recoil against crystals. The block keeps sliding after the skater stops. Fragile ice splinters, snow rolls over Whiteout boards and stars light up on a clear. A shortest, unassisted run without Undo earns the mascot a crown.
+Aim with the skater’s gaze. Your next swipe can land during a glide and take effect when the skater stops. Watch the skater lean into turns and recoil against crystals. The block keeps sliding after the skater stops. Fragile ice splinters, snow rolls over Whiteout boards and stars light up on a clear. A shortest, unassisted run without Undo earns the mascot a crown.
 
 ## What to test
 
 - Finish First Glide and tap Next course immediately. Check for a clean change to Goal Glide. Repeat with Reduce Motion on. Replay with Undo and check that only the Clean star is empty on a shortest finish.
 - Open Courses. Drag halfway to the next chapter and reverse direction. The landscape should follow your finger. Compare this with the arrows and the Chapters menu.
 - On First Glide, hold a swipe and bring your finger back to where it started. Release. No move should count. Change direction before lifting. Only the last direction should count.
-- In Goal Glide, swipe up. Go home and replay First Glide. Quit the app, return through Courses and pick Goal Glide again. You should still be one move from the beacon.
+- In Goal Glide, swipe up and immediately left to finish in two moves. Replay and swipe up. Go home and replay First Glide. Quit the app, return through Courses and pick Goal Glide again. You should still be one move from the beacon.
 - After Undo, try Restart even at zero moves. The Clean star should light up again. Compare This run with All runs on the results screen.
 - Try the first board in each new chapter. Before moving, predict where the player will stop. In Currents, follow the bends. In Shifting Blocks, predict both landing squares. In Fracture, look for a warning before crossing cracked ice.
 - Try short swipes, direction buttons, Reduce Motion, large text and VoiceOver. Check the controls near the home indicator. Compare feedback with the silent switch on and off.

@@ -2,7 +2,7 @@ schema: ice-level/2
 id: summit_snow_shelf
 name: Snow Shelf
 hint: Use a drift to change direction before the high face.
-status: preview
+status: published
 tags: summit, challenge
 expect_moves: 8
 expect_optimal_routes: 1

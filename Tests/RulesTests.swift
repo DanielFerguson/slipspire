@@ -8,8 +8,8 @@ private func catalog() throws -> [Course] {
 }
 
 // External references: the original Godot authoring report (add35f6) for the
-// six preview packs, followed by the independent Python audit for Summit.
-private let previewRoutes = [
+// six later packs, followed by the independent Python audit for Summit.
+private let chapterRoutes = [
     ("powder", "DR ULL URRD DLDRR RRDDLL RDDLUULD"),
     ("ridges", "DLDR DURDL RUDLRU ULURDLU RULULDUR"),
     ("currents", "DRUUL UURL DLULU URULLL RULUURD"),
@@ -19,17 +19,17 @@ private let previewRoutes = [
     ("summit", "ULULDRDL DLLURDRDUL DLDLRULDRDRD RULUDRDLDRDURU RRULURDULDLURDRL RDLRULULDRURULDLDR")
 ]
 
-@Test func previewRoutesStillPlayAtPar() throws {
+@Test func chapterRoutesStillPlayAtPar() throws {
     let courses = try catalog()
     try #require(courses.count == 51)
-    #expect(courses.prefix(12).allSatisfy { $0.chapterID == "foundation" && !$0.isPreview })
+    #expect(courses.prefix(12).allSatisfy { $0.chapterID == "foundation" })
     var index = 12
-    for (chapter, paths) in previewRoutes {
+    for (chapter, paths) in chapterRoutes {
         let routes = paths.split(separator: " ")
         for (offset, path) in routes.enumerated() {
             let course = courses[index]
             index += 1
-            #expect(course.isPreview && course.chapterID == chapter)
+            #expect(course.chapterID == chapter)
             #expect(course.whiteout == (offset == routes.count - 1))
             #expect(course.par == path.count)
             var state = course.initial
@@ -164,13 +164,13 @@ private func cell(_ x: Int, _ y: Int = 0) -> Square { Square(x: x, y: y) }
     #expect(course.solution(from: stuck) == nil)
 }
 
-@Test func rejectsBrokenPreviewMetadataAndReachableCurrentLoops() throws {
+@Test func rejectsBrokenChapterMetadataAndReachableCurrentLoops() throws {
     let source = """
     schema: ice-level/2
     id: demo
     name: Demo
     hint: Go
-    status: preview
+    status: published
     expect_moves: 1
     expect_optimal_routes: 1
     expect_max_traps: 0
@@ -182,6 +182,12 @@ private func cell(_ x: Int, _ y: Int = 0) -> Square { Square(x: x, y: y) }
     """
     func load(_ board: String) throws -> Course {
         try Campaign.parse(board, id: "demo", chapterID: "summit")
+    }
+    #expect(throws: Campaign.Invalid.self) {
+        try load(source.replacingOccurrences(of: "published", with: "preview"))
+    }
+    #expect(throws: Campaign.Invalid.self) {
+        try load(source.replacingOccurrences(of: "---", with: "tags: demo, developer_preview\n---"))
     }
     let plain = try load(source)
     #expect(plain.par == 1)

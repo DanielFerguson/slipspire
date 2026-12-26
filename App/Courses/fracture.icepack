@@ -1,7 +1,7 @@
 schema: ice-pack/2
 id: fracture
 name: Fracture
-status: preview
+status: published
 ---
 fracture_first_crack
 fracture_thin_return

@@ -2,8 +2,8 @@ schema: ice-level/2
 id: mechanism_weight_of_snow
 name: Weight of Snow
 hint: Start with the plate in the upper right corner.
-status: preview
-tags: mechanisms, pressure, demonstrate, developer_preview
+status: published
+tags: mechanisms, pressure, demonstrate
 expect_moves: 4
 expect_optimal_routes: 1
 expect_max_traps: 0

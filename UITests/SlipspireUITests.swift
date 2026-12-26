@@ -296,6 +296,19 @@ final class SlipspireUITests: XCTestCase {
         try verifyGoldMedals()
     }
 
+    func testSettingsHasSupportAndPrivacyLinks() {
+        launch()
+        tap("settings")
+        ready(app.buttons["done"])
+        let privacy = item("privacy-link")
+        if !privacy.exists || !privacy.isHittable { app.swipeUp() }
+        ready(privacy)
+        ready(item("support-link"))
+        XCTAssertEqual(privacy.label, "Privacy policy")
+        XCTAssertEqual(item("support-link").label, "Slipspire support")
+        tap("done")
+    }
+
     func testChapterPagingAndPicker() {
         launch()
         tap("courseList")

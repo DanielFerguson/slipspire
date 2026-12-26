@@ -120,7 +120,7 @@ struct CourseList: View {
                                     ChapterArt(id: item.id).frame(width: 80, height: 58).clipShape(.rect(cornerRadius: 10))
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(item.title).font(.headline)
-                                        Text("\(item.range.count) courses" + (item.preview ? " · Preview" : ""))
+                                        Text("\(item.range.count) courses")
                                             .font(.subheadline).foregroundStyle(Color.frost)
                                     }
                                     Spacer()
@@ -213,7 +213,7 @@ private struct ChapterPage: View {
                     chapterButton(-1)
                     VStack(spacing: 3) {
                         Spacer(minLength: 0)
-                        Text("\(index + 1) / \(game.chapters.count)" + (chapter.preview ? "   ·   PREVIEW" : ""))
+                        Text("\(index + 1) / \(game.chapters.count)")
                             .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(1.5)
                         Text(chapter.title).font(.system(size: 23, weight: .heavy, design: .rounded))
                             .lineLimit(1).minimumScaleFactor(0.68)

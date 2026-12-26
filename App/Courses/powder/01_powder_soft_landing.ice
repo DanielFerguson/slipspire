@@ -2,8 +2,8 @@ schema: ice-level/1
 id: powder_soft_landing
 name: Soft Landing
 hint: The snowflake lines up with the beacon.
-status: preview
-tags: powder, demonstrate, developer_preview
+status: published
+tags: powder, demonstrate
 expect_moves: 2
 expect_optimal_routes: 1
 expect_max_traps: 0

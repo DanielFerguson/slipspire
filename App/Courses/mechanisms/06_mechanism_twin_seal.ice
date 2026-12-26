@@ -2,8 +2,8 @@ schema: ice-level/2
 id: mechanism_twin_seal
 name: Twin Seal
 hint: Visit the rune on the right first. You can double back.
-status: preview
-tags: mechanisms, seal, require, developer_preview
+status: published
+tags: mechanisms, seal, require
 expect_moves: 9
 expect_optimal_routes: 1
 expect_max_traps: 0

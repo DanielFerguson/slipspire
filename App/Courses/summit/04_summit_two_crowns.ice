@@ -2,7 +2,7 @@ schema: ice-level/2
 id: summit_two_crowns
 name: Two Crowns
 hint: Find a line through the ridge that lets you take both runes.
-status: preview
+status: published
 tags: summit, challenge
 expect_moves: 14
 expect_optimal_routes: 1

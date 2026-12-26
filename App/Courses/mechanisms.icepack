@@ -1,7 +1,7 @@
 schema: ice-pack/2
 id: mechanisms
 name: Mechanisms
-status: preview
+status: published
 ---
 mechanism_weight_of_snow
 mechanism_keep_it_open

@@ -2,8 +2,8 @@ schema: ice-level/2
 id: current_crossdraft
 name: Crossdraft
 hint: One glide can catch two currents. Line it up from the bottom.
-status: preview
-tags: currents, contrast, developer_preview
+status: published
+tags: currents, contrast
 expect_moves: 5
 expect_optimal_routes: 1
 expect_max_traps: 0

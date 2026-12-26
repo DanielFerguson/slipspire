@@ -1,7 +1,7 @@
 schema: ice-pack/2
 id: shifting
 name: Shifting Blocks
-status: preview
+status: published
 ---
 shifting_first_push
 shifting_make_space
