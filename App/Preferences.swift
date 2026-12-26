@@ -13,12 +13,24 @@ struct Preferences: View {
         }
     }
 
+    private var settingsFooter: String {
+        #if DEBUG
+        if game.isPlaytesting { return "Playtest settings are discarded when you exit." }
+        #endif
+        return "Each course saves its own place on this iPhone. You can play offline."
+    }
+
     var body: some View {
         @Bindable var game = game
         NavigationStack {
             List {
                 switch page {
                 case .settings:
+                    #if DEBUG
+                    if !game.isPlaytesting {
+                        Section { PlaytestEntry() }
+                    }
+                    #endif
                     Section("Feedback") {
                         Toggle(isOn: $game.progress.options.sound) { Label("Sound effects", systemImage: "speaker.wave.2.fill") }
                         Toggle(isOn: $game.progress.options.haptics) { Label("Haptics", systemImage: "waveform") }
@@ -52,7 +64,7 @@ struct Preferences: View {
                     } footer: {
                         HStack {
                             Art("settings-mascot-v1").frame(width: 50, height: 50)
-                            Text("Each course saves its own place on this iPhone. You can play offline.")
+                            Text(settingsFooter)
                         }
                     }
                 case .instructions: rules
@@ -119,7 +131,7 @@ struct Preferences: View {
 
     @ViewBuilder private var rules: some View {
         Section {
-            rule("tutorial-mascot-v1", "Swipe to glide", "Drag up, down, left or right. Hold to preview, then lift to glide. Return to your starting point to cancel.")
+            rule("tutorial-mascot-v1", "Swipe to glide", "Swipe up, down, left or right. The skater looks where you aim. Lift to glide or slide back to cancel. Swipe again as you approach a stop to line up the next move.")
             rule("blocker-stone-v1", "Use the crystals", "Stop just before a crystal or wall. Use it to line up the next move.")
             rule("goal-beacon-v1", "Reach the beacon", "Glide through the mint beacon to finish, even when there’s ice beyond it.")
         }

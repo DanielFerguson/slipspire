@@ -279,6 +279,7 @@ struct RootView: View {
         .backgroundPreferenceValue(ChapterPosition.self) { swipe in
             CourseBackdrop(page: page, chapters: chapters, index: region, swipe: swipe, reduced: reduced)
         }
+        .accessibilityHidden(game.sheet != nil)
         .sheet(item: $game.sheet) { item in
             Preferences(page: item)
                 .presentationBackground(Color.polar)

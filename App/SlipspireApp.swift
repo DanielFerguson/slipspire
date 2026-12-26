@@ -61,6 +61,8 @@ final class Session {
     private(set) var run: Attempt
     private(set) var gliding = false
     private(set) var flight: Flight?
+    private var queuedSwipe: Direction?
+    @ObservationIgnored private var landingPause: Task<Void, Never>?
     private(set) var resultVisible = false
     private(set) var suggestion: Direction?
     private(set) var notice: String?
@@ -69,6 +71,11 @@ final class Session {
     private(set) var attemptID = UUID()
     private(set) var help = Help.hidden
     private(set) var previousBest: Int?
+    #if DEBUG
+    private(set) var isPlaytesting = false
+    private(set) var practiceScene: PracticeScene?
+    private(set) var practiceStart: Attempt?
+    #endif
 
     static func load() -> Session? {
         let url = Bundle.main.bundleURL.appendingPathComponent("Courses")
@@ -104,6 +111,11 @@ final class Session {
     var allClear: Bool { cleared == courses.count }
     var reduced: Bool { progress.options.reducedMotion || UIAccessibility.isReduceMotionEnabled }
     var controlsEnabled: Bool { page == .game && !gliding && !run.won && sheet == nil }
+    var acceptsSwipe: Bool {
+        guard page == .game, sheet == nil, !run.won, queuedSwipe == nil else { return false }
+        guard let flight else { return true }
+        return !flight.isUndo && !flight.slide.failed
+    }
     var whiteoutActive: Bool { run.whiteout }
     var canRestart: Bool { run.count > 0 || !run.clean || run.assisted }
     var stranded: Bool { !run.won && course.solution(from: run.state) == nil }
@@ -120,7 +132,15 @@ final class Session {
     }
 
     func play(_ i: Int, resume: Bool = true, whiteout: Bool? = nil) {
-        guard !gliding, courses.indices.contains(i), i <= cleared else { return }
+        guard !gliding, courses.indices.contains(i) else { return }
+        #if DEBUG
+        if isPlaytesting {
+            let start = Attempt(courses[i], whiteout: whiteout ?? progress.options.whiteout)
+            beginPlaytest(i, start: start, scene: nil)
+            return
+        }
+        #endif
+        guard i <= cleared else { return }
         clearNotice()
         index = i
         let item = courses[i]
@@ -186,6 +206,7 @@ final class Session {
         guard controlsEnabled, let direction = run.lastDirection else { return }
         clearNotice()
         // A stranded save can contain several moves inside the same trap.
+        let memory = whiteoutActive ? run.visited : nil
         let recovering = stranded
         run.undo()
         let slide = course.slide(from: run.state, toward: direction)
@@ -195,7 +216,7 @@ final class Session {
         notice = recovering ? "Back on a route to the beacon." : "Move undone. Restart for a fresh Clean star."
         feedback.play(.undo, options: progress.options)
         if !skipped {
-            animate(Flight(course: course, origin: run.state, slide: slide, undo: true, reduced: reduced))
+            animate(Flight(course: course, origin: run.state, slide: slide, undo: true, reduced: reduced, memory: memory))
         } else { announce(notice) }
     }
 
@@ -210,13 +231,31 @@ final class Session {
     }
 
     var wantsWhiteout: Bool {
-        course.whiteout && progress.options.whiteout && progress.records[course.id] != nil
+        #if DEBUG
+        if isPlaytesting { return course.whiteout && progress.options.whiteout }
+        #endif
+        return course.whiteout && progress.options.whiteout && progress.records[course.id] != nil
     }
+
+    // A second finger stroke may finish before the skater arrives. Keep only
+    // one input, and let the current collision and its feedback happen first.
+    func swipe(_ direction: Direction) {
+        guard acceptsSwipe else { return }
+        if gliding {
+            queuedSwipe = direction
+            landingPause?.cancel()
+        } else {
+            move(direction)
+        }
+    }
+
+    func cancelQueuedSwipe() { queuedSwipe = nil }
 
     func move(_ direction: Direction) {
         guard controlsEnabled else { return }
         clearNotice()
         let origin = run.state
+        let memory = whiteoutActive ? run.visited : nil
         let slide = course.slide(from: origin, toward: direction)
         guard run.move(direction) else {
             blocked = direction
@@ -229,7 +268,7 @@ final class Session {
         }
         progress.save(run)
         feedback.play(.glide, options: progress.options)
-        animate(Flight(course: course, origin: origin, slide: slide, undo: false, reduced: reduced))
+        animate(Flight(course: course, origin: origin, slide: slide, undo: false, reduced: reduced, memory: memory))
     }
 
     private func animate(_ action: Flight) {
@@ -252,7 +291,19 @@ final class Session {
                     feedback.play(impact(for: action), options: progress.options)
                 }
             }
-            await wait(until: action.timing.duration)
+            // Only the resting tail can be interrupted. A swipe arriving
+            // during that tail wakes it immediately without cancelling travel.
+            if queuedSwipe == nil {
+                let deadline = action.start + .seconds(action.timing.duration)
+                if deadline > .now {
+                    let pause = Task<Void, Never> { try? await Task.sleep(until: deadline, clock: .continuous) }
+                    landingPause = pause
+                    await pause.value
+                    landingPause = nil
+                }
+            }
+            let next = queuedSwipe
+            queuedSwipe = nil
             flight = nil
             if run.won {
                 resultVisible = true
@@ -273,6 +324,10 @@ final class Session {
                 checkRoute()
             }
             gliding = false
+            if let next, controlsEnabled {
+                move(next)
+                return
+            }
             if !run.won {
                 announce(notice ?? "Column \(run.position.x), row \(run.position.y). \(run.count) moves.")
             }
@@ -294,3 +349,51 @@ final class Session {
         return .landing
     }
 }
+
+#if DEBUG
+extension Session {
+    // The playtest session has its own attempts, feedback, options and score
+    // table. It never receives the campaign store or a live campaign binding.
+    func makePlaytest() -> Session {
+        let lab = Session(courses: courses, store: nil)
+        lab.isPlaytesting = true
+        lab.progress.options = progress.options
+        return lab
+    }
+
+    private func beginPlaytest(_ i: Int, start: Attempt, scene: PracticeScene?) {
+        practiceScene = scene
+        practiceStart = scene == nil ? nil : start
+        index = i
+        previousBest = progress.records[start.course.id]?.best
+        clearNotice()
+        run = start
+        notice = scene?.instruction
+        attemptID = UUID()
+        progress.save(run)
+        resultVisible = false
+        page = .game
+    }
+
+    func stage(_ scene: PracticeScene) {
+        guard isPlaytesting, !gliding, let i = courses.firstIndex(where: { $0.id == scene.courseID }) else { return }
+        beginPlaytest(i, start: scene.setup(in: courses[i]), scene: scene)
+    }
+
+    func performScene() {
+        guard isPlaytesting, !gliding, page == .game, sheet == nil,
+              let scene = practiceScene, let start = practiceStart else { return }
+        // Restore the staged attempt after a failure, win or manual input.
+        // A normal move still drives the real renderer, haptics and scoring.
+        if run.bookmark != start.bookmark { beginPlaytest(index, start: start, scene: scene) }
+        if let direction = scene.direction { move(direction) } else { undo() }
+    }
+
+    var previewSoundsReady: Bool { feedback.previewSoundsReady }
+
+    func previewFeedback(_ cue: Feedback.Cue) {
+        guard isPlaytesting, !gliding else { return }
+        feedback.play(cue, options: progress.options)
+    }
+}
+#endif

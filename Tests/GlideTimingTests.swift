@@ -9,17 +9,32 @@ private func straightSlide(_ steps: Int, push: Int = 0, failure: Slide.Failure? 
                  blockOrigin: push > 0 ? end : nil, blockPath: blocks, failure: failure)
 }
 
-@Test func shortGlideHasTimeToPullBackAndSettle() {
+@Test func everyGlideMovesFromTheFirstFrame() {
+    for slide in [straightSlide(1), straightSlide(2), straightSlide(10),
+                  straightSlide(1, push: 3), straightSlide(3, push: 2),
+                  straightSlide(2, failure: .fragile)] {
+        let timing = GlideTiming(slide: slide, undo: false, reduced: false)
+        #expect(timing.sample(at: -1).player == 0)
+        #expect(timing.sample(at: 0).player == 0)
+        #expect(timing.sample(at: 0.001).player > 0.01)
+        let first120Hz = timing.sample(at: 1.0 / 120)
+        let first60Hz = timing.sample(at: 1.0 / 60)
+        #expect(first120Hz.player > 0.09)
+        #expect(first60Hz.player > 0.18 && first60Hz.player > first120Hz.player)
+        #expect(first60Hz.finish == 0 && first60Hz.playerFinish == 0)
+        if slide.blockOrigin != nil {
+            #expect((first120Hz.crate > 0) == (slide.path.count == 1))
+        }
+    }
+}
+
+@Test func shortGlideLandsQuicklyAndStillSettles() {
     let timing = GlideTiming(slide: straightSlide(1), undo: false, reduced: false)
-    #expect(timing.sample(at: -1).anticipation == 0)
-    #expect(timing.sample(at: 0.016).anticipation == 1)
-    #expect(timing.sample(at: 0.032).anticipation == 0)
-    #expect(timing.sample(at: 0.032).player == 0)
-    #expect(timing.sample(at: 0.060).player > 0)
+    #expect(timing.impactTime < 0.1)
     #expect(timing.playerImpactTime == timing.impactTime)
     let hit = timing.sample(at: timing.impactTime)
     #expect(hit.player == 1 && hit.finish == 0)
-    #expect((0.12...0.16).contains(timing.duration - timing.impactTime))
+    #expect(abs(timing.duration - timing.impactTime - 0.14) < 0.00001)
     let halfway = timing.sample(at: (timing.impactTime + timing.duration) / 2)
     #expect(abs(halfway.finish - 0.5) < 0.00001)
     #expect(halfway.playerFinish == halfway.finish && halfway.player == 1)
@@ -123,7 +138,7 @@ private func straightSlide(_ steps: Int, push: Int = 0, failure: Slide.Failure? 
             let sample = timing.sample(at: 0)
             #expect(sample.player == (undo ? 0 : Double(slide.path.count)))
             #expect(sample.crate == (undo ? 0 : Double(slide.blockPath.count)))
-            #expect(sample.anticipation == 0 && sample.finish == 1 && sample.playerFinish == 1)
+            #expect(sample.finish == 1 && sample.playerFinish == 1)
         }
     }
 }

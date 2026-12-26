@@ -29,18 +29,107 @@ final class SlipspireUITests: XCTestCase {
         button.tap()
     }
 
-    private func checkBoard(moves: Int, clean: Bool = true, file: StaticString = #filePath, line: UInt = #line) {
-        // Hint is enabled again only after the glide animation has finished.
-        ready(app.buttons["hint"], file: file, line: line)
-        ready(item("board"), file: file, line: line)
-        XCTAssertEqual(item("moves").value as? String, String(moves), file: file, line: line)
-        XCTAssertEqual(item("clean").value as? String, clean ? "Available" : "Missed", file: file, line: line)
+    private func checkBoard(moves: Int, clean: Bool = true, in container: XCUIElement? = nil,
+                            file: StaticString = #filePath, line: UInt = #line) {
+        // The covered campaign remains mounted while the lab is open.
+        let screen = container ?? app
+        let items = screen.descendants(matching: .any)
+        ready(screen.buttons["hint"], file: file, line: line)
+        ready(items["board"], file: file, line: line)
+        XCTAssertEqual(items["moves"].value as? String, String(moves), file: file, line: line)
+        XCTAssertEqual(items["clean"].value as? String, clean ? "Available" : "Missed", file: file, line: line)
     }
 
     private func drag(x: CGFloat, y: CGFloat) {
         let start = item("board").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = start.withOffset(CGVector(dx: x, dy: y))
         start.press(forDuration: 0.08, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+    }
+
+    private func capturePlaytest(_ title: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "Playtest-" + title
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testPlaytestJumpScenesAndFeedbackPreserveActiveCampaign() {
+        launch()
+        tap("start")
+        checkBoard(moves: 0)
+        item("board").swipeDown()
+        checkBoard(moves: 1)
+        tap("settings")
+        tap("open-playtest")
+        let field = app.textFields["test-search"]
+        ready(field)
+        let lab = item("playtest")
+        ready(app.buttons["test-level-1"])
+        capturePlaytest("Levels")
+        field.tap()
+        field.typeText("51")
+        tap("test-level-51")
+        checkBoard(moves: 0, in: lab)
+        XCTAssertEqual(lab.descendants(matching: .any)["target"].value as? String, "18")
+        XCTAssertFalse(app.buttons["test-next"].isEnabled)
+        tap("test-previous")
+        checkBoard(moves: 0, in: lab)
+        XCTAssertEqual(lab.descendants(matching: .any)["target"].value as? String, "16")
+        tap("test-next")
+        checkBoard(moves: 0, in: lab)
+        tap("test-menu")
+        tap("Scenes")
+        ready(app.buttons["scene-wall"])
+        capturePlaytest("Scenes")
+        tap("scene-powder")
+        checkBoard(moves: 1, in: lab)
+        capturePlaytest("Board")
+        tap("test-run")
+        checkBoard(moves: 2, in: lab)
+        tap("test-run")
+        checkBoard(moves: 2, in: lab)
+        tap("test-cues")
+        let toggle = app.switches["feedback-haptics"].firstMatch
+        ready(toggle)
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        tap("cue-landing")
+        XCTAssertFalse(app.buttons["cue-glide"].isEnabled)
+        tap("test-close-cues")
+        tap("test-menu")
+        tap("Feedback")
+        tap("cue-landing")
+        let sound = app.switches["feedback-sound"].firstMatch
+        ready(sound)
+        sound.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        tap("cue-glide")
+        capturePlaytest("Feedback")
+        tap("exit-playtest")
+        tap("done")
+        checkBoard(moves: 1)
+        tap("undo")
+        checkBoard(moves: 0, clean: false)
+    }
+
+    func testPlaytestWinKeepsCampaignLockedAcrossLaunches() {
+        launch()
+        tap("settings")
+        tap("open-playtest")
+        tap("test-level-1")
+        checkBoard(moves: 0)
+        item("board").swipeRight()
+        ready(item("result"))
+        tap("test-exit-board")
+        tap("done")
+        ready(app.buttons["start"])
+        app.terminate()
+        launch(fresh: false)
+        tap("courseList")
+        ready(app.buttons["course-first_glide"])
+        let second = app.buttons["course-goal_glide"]
+        XCTAssertTrue(second.exists)
+        XCTAssertFalse(second.isEnabled)
+        tap("course-first_glide")
+        checkBoard(moves: 0)
     }
 
     func testOnlyCommittedCardinalDragsSpendMoves() {
@@ -190,7 +279,9 @@ final class SlipspireUITests: XCTestCase {
         launch()
         tap("start")
         checkBoard(moves: 0)
-        item("board").swipeRight()
+        let origin = item("board").coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        origin.press(forDuration: 0.06, thenDragTo: origin.withOffset(CGVector(dx: 110, dy: 0)),
+                     withVelocity: .fast, thenHoldForDuration: 0.55)
         ready(item("result"))
         try verifyGoldMedals()
         tap("next")

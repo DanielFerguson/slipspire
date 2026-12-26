@@ -4,7 +4,6 @@ struct GlideTiming: Sendable {
     struct Sample: Equatable, Sendable {
         let player: Double
         let crate: Double
-        let anticipation: Double
         let finish: Double
         let playerFinish: Double
     }
@@ -16,7 +15,6 @@ struct GlideTiming: Sendable {
     private let undo: Bool
     private let steps: Int
     private let crateSteps: Double
-    private let windup: Double
     private let contact: Double
     private let playerStop: Double
 
@@ -25,7 +23,6 @@ struct GlideTiming: Sendable {
         steps = slide.path.count
         crateSteps = Double(slide.blockPath.count)
         guard slide.moved, !reduced else {
-            windup = 0
             contact = 0
             playerStop = 0
             impactTime = 0
@@ -34,10 +31,9 @@ struct GlideTiming: Sendable {
         }
 
         let scale = undo ? 0.68 : 1.0
-        windup = undo ? 0 : 0.032
         let approach = Double(steps) - (crateSteps > 0 ? 1 : 0)
         let travel = approach > 0 ? 0.052 + 0.037 * approach : 0
-        contact = windup + travel * scale
+        contact = travel * scale
 
         // Transfer momentum at contact. A block already adjacent to the
         // player gets a standing push. Cap its speed after long approaches.
@@ -50,17 +46,17 @@ struct GlideTiming: Sendable {
     func sample(at elapsed: Double) -> Sample {
         if duration == 0 {
             return Sample(player: undo ? 0 : Double(steps), crate: undo ? 0 : crateSteps,
-                          anticipation: 0, finish: 1, playerFinish: 1)
+                          finish: 1, playerFinish: 1)
         }
         let t = max(0, min(elapsed, duration))
         // Reverse both trajectories on the same clock. On undo the block
         // returns to the skater before they travel back together.
         let clock = undo ? max(0, impactTime - t) : t
-        let wind = windup > 0 ? min(1, t / windup) : 0
-        let pull = 4 * wind * (1 - wind)
         let approach = Double(steps) - (crateSteps > 0 ? 1 : 0)
-        let u = phase(clock, from: windup, to: contact)
-        var player = approach * u * u * (1.75 - 0.75 * u)
+        let u = phase(clock, from: 0, to: contact)
+        // Launch at 1.2 times the average speed, coast through the middle,
+        // then meet the block at its transfer speed (1.05 before the cap).
+        var player = approach * u * (1 + (1 - u) * (0.20 - 0.25 * u))
         var crate = 0.0
         if crateSteps > 0 {
             let v = phase(clock, from: contact, to: impactTime)
@@ -71,7 +67,7 @@ struct GlideTiming: Sendable {
             player += crateSteps == 1 ? crate : w * (2 - w)
         }
         let settle = duration - impactTime
-        return Sample(player: player, crate: crate, anticipation: pull * pull,
+        return Sample(player: player, crate: crate,
                       finish: max(0, (t - impactTime) / settle),
                       playerFinish: min(1, max(0, (t - playerImpactTime) / settle)))
     }

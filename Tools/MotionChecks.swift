@@ -48,7 +48,12 @@ enum MotionChecks {
             for y in Int(area.minY)..<Int(area.maxY) {
                 for x in Int(area.minX)..<Int(area.maxX) {
                     let i = 4 * (y * w + x)
-                    if abs(Int(bytes[i]) - Int(other.bytes[i])) > 14 { delta += 1 }
+                    // On the cyan face a pupil shift is mostly green and blue.
+                    if abs(Int(bytes[i]) - Int(other.bytes[i])) > 14 ||
+                        abs(Int(bytes[i+1]) - Int(other.bytes[i+1])) > 14 ||
+                        abs(Int(bytes[i+2]) - Int(other.bytes[i+2])) > 14 {
+                        delta += 1
+                    }
                 }
             }
             return delta
@@ -88,6 +93,26 @@ enum MotionChecks {
             return Pixels(cg)
         }
 
+        // Holding a swipe may turn the skater. It must not mark the route,
+        // reveal a dangerous landing or show the future location of a crate.
+        func checkHold(_ scene: RinkScene, toward direction: Direction, reduced: Bool = false,
+                       label: String? = nil) throws {
+            let origin = scene.flight!.origin
+            func pose(_ facing: Direction?) -> RinkScene {
+                RinkScene(course: scene.course, grid: scene.grid, state: origin,
+                          flight: nil, bump: nil, preview: facing, memory: nil, reduced: reduced)
+            }
+            let idle = try render(pose(nil), 0)
+            let held = try render(pose(direction), 0, label)
+            let cell = scene.grid.cell(origin.position)
+            let field = CGRect(origin: .zero, size: scene.grid.size)
+            let changed = held.difference(idle, in: cell)
+            precondition(changed > 10, "Missing directional look on \(scene.course.id)")
+            precondition(changed == held.difference(idle, in: field), "Route revealed on \(scene.course.id)")
+            // The pink blocked badge could fit entirely within the skater's tile.
+            precondition(held.scarf(cell) < idle.scarf(cell) + 40, "Premature blocked marker")
+        }
+
         let crowns = scene("summit_two_crowns", [.right, .up, .left, .up, .down, .right,
             .down, .left, .down, .right, .down], .up)
         precondition(!crowns.flight!.cues.contains { $0.effect == .unlock })
@@ -96,17 +121,27 @@ enum MotionChecks {
         let first = opening.grid.cell(glide.origin.position)
         let middle = opening.grid.cell(glide.slide.path[0])
         let last = opening.grid.cell(opening.course.goal)
-        let pull = try render(opening, 0.016, "Pull")
+        try checkHold(opening, toward: .right, label: "Look")
+        try checkHold(opening, toward: .right, reduced: true)
+        try checkHold(opening, toward: .up)
+        let launch = try render(opening, 1.0 / 60, "Launch")
         let moving = try render(opening, glide.timing.time(atStep: 1), "Glide")
         let arrival = try render(opening, glide.timing.impactTime + 0.052, "Beacon")
-        precondition(pull.scarf(first) > 16 && moving.scarf(middle) > 16 && arrival.scarf(last) > 16)
+        precondition(glide.timing.sample(at: 1.0 / 60).player > 0 && launch.scarf(first.union(middle)) > 16)
+        precondition(moving.scarf(middle) > 16 && arrival.scarf(last) > 16)
         precondition(moving.scarf(first) < 4 && arrival.scarf(first) < 4)
         let hit = scene(courses[0].id, [], .down)
         let contact = hit.flight!.timing.impactTime
         let shimmer = try render(hit, contact + 0.054, "Crystal")
         let still = try render(hit, contact + 0.20)
-        precondition(shimmer.difference(still, in: hit.grid.cell(hit.flight!.contact!)) > 60)
+        let crystal = hit.grid.cell(hit.flight!.contact!)
+        precondition(shimmer.difference(still, in: crystal) > 60)
+        let blocked = RinkScene(course: hit.course, grid: hit.grid, state: hit.state,
+                                flight: nil, bump: .distantPast, preview: .down, memory: nil)
+        let bump = try render(blocked, 0.054, "Bump")
+        precondition(bump.difference(still, in: crystal) > 60, "Missing committed impact")
         let push = scene("shifting_first_push", [.down, .left], .up)
+        try checkHold(push, toward: .up)
         let flight = push.flight!
         let stop = push.grid.cell(flight.slide.state.position)
         let end = push.grid.cell(flight.slide.blockPath.last!)
@@ -117,12 +152,14 @@ enum MotionChecks {
         precondition(impact.block(end) > 100 && impact.scarf(stop) > 15)
         precondition(impact.difference(stable, in: end) > 60 && impact.difference(stable, in: stop) < 8)
         let turn = scene("current_first_gust", [.down, .right], .up)
+        try checkHold(turn, toward: .up, label: "HeldTurn")
         let gust = turn.flight!.crossings[0].time
         try render(turn, gust + 0.026, "Turn")
         let reverse = scene("current_first_gust", [.down, .right], .up, undo: true)
         let back = try render(reverse, reverse.flight!.timing.duration, "Undo")
         precondition(back.scarf(reverse.grid.cell(reverse.state.position)) > 16)
         let fall = scene("fracture_first_crack", [.up, .right], .left)
+        try checkHold(fall, toward: .left)
         let crack = fall.flight!.timing.impactTime
         let fracture = try render(fall, crack + 0.11, "Fracture")
         let sink = try render(fall, crack + 0.335, "Fall")

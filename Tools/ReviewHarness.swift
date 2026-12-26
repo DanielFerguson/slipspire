@@ -32,10 +32,20 @@ struct Review {
         if result { precondition(gold > 480, "\(name): no gold stars") }
     }
 
+    @MainActor static func settled(_ session: Session) async throws {
+        let deadline = ContinuousClock.now + .seconds(3)
+        while session.gliding {
+            precondition(ContinuousClock.now < deadline, "Input lock never released on \(session.course.id)")
+            try await Task.sleep(for: .milliseconds(1))
+        }
+    }
+
     @MainActor static func main() async throws {
         let root = Bundle.main.bundleURL
         let courses = try Campaign.read(root.appendingPathComponent("Courses"))
         try MotionChecks.run(courses, output: root)
+        try await PlaytestChecks.run(courses)
+        try await SwipeChecks.run(courses)
         let session = Session(courses: courses, store: nil)
         session.progress.options.sound = false
         session.progress.options.haptics = false
@@ -58,13 +68,6 @@ struct Review {
             precondition(cgImage.width == Int(width * 2) && cgImage.height == Int(height * 2))
             inspect(cgImage, name: name, board: verifyBoard, result: session.page == .game && session.resultVisible)
             print("Rendered", name)
-        }
-        func settled(_ session: Session) async throws {
-            let deadline = ContinuousClock.now + .seconds(3)
-            while session.gliding {
-                precondition(ContinuousClock.now < deadline, "Input lock never released")
-                try await Task.sleep(for: .milliseconds(1))
-            }
         }
         let check = Session(courses: courses, store: nil)
         check.progress.options.sound = false
@@ -118,8 +121,10 @@ struct Review {
         try snapshot("Preview")
         var moves = 0
         for i in courses.indices {
-            session.play(i)
             let course = courses[i]
+            // A debug build must still reject Whiteout before the first
+            // campaign clear, even when explicitly requested.
+            session.play(i, whiteout: course.whiteout)
             precondition(session.course.id == course.id && !session.whiteoutActive)
             if i == 0 { try snapshot("First", verifyBoard: true) }
             if i == 10 { try snapshot("Orbit", verifyBoard: true) }

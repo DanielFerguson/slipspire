@@ -8,6 +8,9 @@ struct Flight {
         let time: Double
     }
 
+    // A chained Whiteout glide may start before the previous landing renders.
+    // Reveal its path from the last committed position, never the destination.
+    let memory: Set<Square>?
     let origin: PuzzleState
     let slide: Slide
     let isUndo: Bool
@@ -18,7 +21,9 @@ struct Flight {
     let cues: [(time: Double, effect: Feedback.Cue)]
     let contact: Square?
 
-    init(course: Course, origin: PuzzleState, slide: Slide, undo: Bool, reduced: Bool) {
+    init(course: Course, origin: PuzzleState, slide: Slide, undo: Bool, reduced: Bool,
+         memory: Set<Square>? = nil) {
+        self.memory = memory
         self.origin = origin
         self.slide = slide
         isUndo = undo

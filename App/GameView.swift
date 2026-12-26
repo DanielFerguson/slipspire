@@ -2,6 +2,7 @@ import SwiftUI
 
 struct GameView: View {
     @Environment(Session.self) private var game
+    @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var type
     @State private var fullInstruction = false
@@ -27,28 +28,15 @@ struct GameView: View {
     }
 
     var body: some View {
-        ZStack {
-            if game.resultVisible {
-                Results(onPlay: advance)
-                    .id(game.attemptID)
-                    .zIndex(1)
-                    .transition(reduced ? .identity : .asymmetric(
-                        insertion: .opacity.combined(with: .scale(scale: 0.96)), removal: .identity))
-            } else {
-                playfield
-                    .allowsHitTesting(!game.gliding)
-                    .transition(reduced ? .identity : .opacity)
-                    .zIndex(0)
-            }
-            if let nextLandscape {
-                Aurora(home: false, region: nextLandscape)
-                    .zIndex(2)
-                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 1.045))))
-            }
+        VStack(spacing: 0) {
+            #if DEBUG
+            if game.isPlaytesting { PlaytestBar() }
+            #endif
+            stage
         }
-        .animation(reduced || !game.resultVisible ? nil : .easeOut(duration: 0.2), value: game.resultVisible)
+        .onChange(of: phase) { if phase != .active { game.cancelQueuedSwipe() } }
         .allowsHitTesting(!changingCourse)
-        .accessibilityHidden(changingCourse)
+        .accessibilityHidden(changingCourse || game.sheet != nil)
         .sheet(isPresented: $fullInstruction) {
             NavigationStack {
                 ScrollView {
@@ -66,6 +54,29 @@ struct GameView: View {
         }
     }
 
+    private var stage: some View {
+        ZStack {
+            if game.resultVisible {
+                Results(onPlay: advance)
+                    .id(game.attemptID)
+                    .zIndex(1)
+                    .transition(reduced ? .identity : .asymmetric(
+                        insertion: .opacity.combined(with: .scale(scale: 0.96)), removal: .identity))
+            } else {
+                playfield
+                    .transition(reduced ? .identity : .opacity)
+                    .zIndex(0)
+            }
+            if let nextLandscape {
+                Aurora(home: false, region: nextLandscape)
+                    .allowsHitTesting(false)
+                    .zIndex(2)
+                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 1.045))))
+            }
+        }
+        .animation(reduced || !game.resultVisible ? nil : .easeOut(duration: 0.2), value: game.resultVisible)
+    }
+
     private var playfield: some View {
         GeometryReader { proxy in
             let compact = proxy.size.height < 700
@@ -74,7 +85,7 @@ struct GameView: View {
                 title
                 stats
                 Board().id(game.index)
-                instructionView(compact: compact)
+                instructionView(compact: compact).disabled(game.gliding)
                 if arrows {
                     HStack(spacing: 14) {
                         ForEach([Direction.left, .up, .down, .right], id: \.self) { d in
@@ -119,10 +130,11 @@ struct GameView: View {
             immediate.disablesAnimations = true
             withTransaction(immediate) {
                 game.play(index, resume: resume, whiteout: whiteout)
+                // The new board can receive the first swipe while the
+                // decorative sky fades. The old result can no longer act.
+                changingCourse = false
             }
-            withAnimation(.easeOut(duration: 0.23), completionCriteria: .removed) {
-                nextLandscape = nil
-            } completion: { changingCourse = false }
+            withAnimation(.easeOut(duration: 0.23)) { nextLandscape = nil }
         }
     }
 
@@ -156,10 +168,18 @@ struct GameView: View {
         .accessibilityHint("Read the course tip in large type")
     }
 
+    private var homeButton: some View {
+        RoundButton(symbol: "house.fill", title: "Home") { game.page = .home }
+            .accessibilityIdentifier("home")
+    }
+
     private var title: some View {
         HStack(spacing: 8) {
-            RoundButton(symbol: "house.fill", title: "Home") { game.page = .home }
-                .accessibilityIdentifier("home")
+            #if DEBUG
+            if game.isPlaytesting { CueShortcut() } else { homeButton }
+            #else
+            homeButton
+            #endif
             VStack(spacing: 3) {
                 let chapter = game.chapter
                 Text("\(chapter.title)  ·  \(game.index - chapter.range.lowerBound + 1) / \(chapter.range.count)")

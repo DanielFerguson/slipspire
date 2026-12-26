@@ -156,7 +156,7 @@ struct Course: Identifiable, Sendable {
         let direction: Direction
     }
 
-    // Previews, play and the solver use this same transition. A failed move's
+    // Play, hints and the solver use this same transition. A failed move's
     // path includes the failure cell so the caller can animate before resetting.
     func slide(from origin: PuzzleState, toward direction: Direction) -> Slide {
         var result = Slide(state: origin)

@@ -53,13 +53,13 @@ extension Direction {
 struct Board: View {
     @Environment(Session.self) private var game
     @Environment(\.accessibilityReduceMotion) private var systemReduced
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @GestureState private var drag: Swipe?
     @State private var impact: Date?
     @State private var blink = false
     @State private var reentry: Date?
     @State private var fogStart: Date?
     @State private var fogged = false
-    @State private var visited: Set<Square> = []
     @State private var fogAttempt: UUID?
 
     private var reduced: Bool { systemReduced || game.reduced }
@@ -79,7 +79,7 @@ struct Board: View {
         if let drag {
             return drag.selected(in: game.attemptID, count: game.run.count)
         }
-        return game.suggestion ?? game.blocked
+        return game.suggestion ?? (impact == nil ? nil : game.blocked)
     }
 
     private var swipe: some Gesture {
@@ -90,7 +90,7 @@ struct Board: View {
             }
             .onEnded { value in
                 let final = sample(value.translation, since: drag)
-                if let d = final.selected(in: game.attemptID, count: game.run.count) { game.move(d) }
+                if let d = final.selected(in: game.attemptID, count: game.run.count) { game.swipe(d) }
             }
     }
 
@@ -110,7 +110,7 @@ struct Board: View {
         }
         .contentShape(Rectangle())
         .gesture(swipe)
-        .allowsHitTesting(game.controlsEnabled)
+        .allowsHitTesting(game.acceptsSwipe)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Ice board")
         .accessibilityValue(description)
@@ -152,7 +152,6 @@ struct Board: View {
             fogStart = nil
             guard game.whiteoutActive else { fogAttempt = nil; return }
             fogAttempt = game.attemptID
-            visited = game.run.visited
             fogged = game.run.count > 0
             guard !fogged else { return }
             try? await Task.sleep(for: .milliseconds(1500))
@@ -163,10 +162,6 @@ struct Board: View {
                 try? await Task.sleep(for: .milliseconds(550))
                 if !Task.isCancelled { fogStart = nil }
             }
-        }
-        .onChange(of: game.gliding ? -1 : game.run.count) { _, count in
-            // Reveal each new cell as the token passes it, never ahead of time.
-            if game.whiteoutActive && count >= 0 { visited = game.run.visited }
         }
     }
 
@@ -186,12 +181,12 @@ struct Board: View {
 
     @ViewBuilder private func pieces(_ grid: Rink) -> some View {
         let flight = reduced ? nil : game.flight
-        let bump = reduced || game.blocked == nil ? nil : impact
+        let bump = reduced || drag != nil || game.blocked == nil ? nil : impact
         let snow = reduced ? nil : fogStart
         let reappear = reduced || flight != nil ? nil : reentry
         let scene = RinkScene(course: game.course, grid: grid, state: game.run.state,
                               flight: flight, bump: bump, preview: preview,
-                              memory: hidden ? (fogAttempt == game.attemptID ? visited : game.run.visited) : nil,
+                              memory: hidden ? (flight?.memory ?? game.run.visited) : nil,
                               fogStart: snow, reentry: reappear, blink: blink && !reduced, reduced: reduced)
         let moving = flight != nil || bump != nil || snow != nil || reappear != nil
         TimelineView(.animation(paused: !moving)) { tick in
@@ -207,6 +202,7 @@ struct Board: View {
         if !hidden || p.distance(to: level.goal) <= 1 {
             text += " \(level.goalActive(current) ? "Beacon" : "Sealed beacon") column \(level.goal.x), row \(level.goal.y)."
         }
+        guard voiceOver else { return text }
         let routes = Direction.allCases.compactMap { d -> String? in
             let slide = level.slide(from: current, toward: d)
             guard slide.moved else { return nil }

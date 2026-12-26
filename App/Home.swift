@@ -38,6 +38,7 @@ struct Home: View {
                     StarTotal()
                     Spacer()
                     RoundButton(symbol: "gearshape.fill", title: "Settings") { game.sheet = .settings }
+                        .accessibilityIdentifier("settings")
                 }
                 .padding(.top, 9)
                 Spacer(minLength: 6)

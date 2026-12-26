@@ -8,7 +8,6 @@ private struct Motion {
     let crate: CGFloat
     let finish: CGFloat
     let playerFinish: CGFloat
-    let anticipation: CGFloat
     let elapsed: Double
     let undo: Bool
 
@@ -21,7 +20,6 @@ private struct Motion {
         crate = sample.crate
         finish = sample.finish
         playerFinish = sample.playerFinish
-        anticipation = sample.anticipation
     }
 
     func center(_ grid: Rink, _ path: [Square], _ progress: CGFloat) -> CGPoint {
@@ -97,11 +95,6 @@ struct RinkScene {
             movingBlock = motion.undo ? nil : p
             crate(context, at: p, compression: 0.09 * weight, sideways: abs(before.x - location.x) > 0)
         }
-        let predicted = preview.map { course.slide(from: state, toward: $0) }
-        if let predicted, let preview, predicted.moved {
-            guide(context, slide: predicted, heading: preview)
-        }
-
         let pose = pose(in: current, motion: motion, impact: impact)
         if let motion, finish > 0 {
             let hit = movingBlock ?? pose.point
@@ -126,11 +119,6 @@ struct RinkScene {
             mist(context, current: cells.last ?? current.position, seen: memory.union(cells), progress: phase)
         }
         drawToken(context, pose: pose, motion: motion, date: date, won: current.won, fall: fall)
-
-        if let preview, predicted?.moved == false {
-            let p = pose.point.towards(grid.center(current.position.next(preview)), 0.34)
-            badge(context, center: p, symbol: "xmark", color: .white, base: .pink)
-        }
     }
 
     private func mechanisms(_ c: GraphicsContext, _ s: PuzzleState, breaking: Bool) {
@@ -142,7 +130,7 @@ struct RinkScene {
         c.sprite("goal-beacon-v1", at: beacon, size: tile * 0.98)
         if !active {
             c.sprite("goal-seal-v1", at: beacon, size: tile)
-            badge(c, center: beacon, symbol: "lock.fill", color: .sun, base: .polar)
+            seal(c, center: beacon)
         }
         for p in course.fragile {
             let crack = s.cracked.contains(p)
@@ -200,50 +188,13 @@ struct RinkScene {
         }
     }
 
-    private func badge(_ c: GraphicsContext, center: CGPoint, symbol: String, color: Color, base: Color) {
+    private func seal(_ c: GraphicsContext, center: CGPoint) {
         let size = min(36, tile * 0.58)
         let disc = Path(ellipseIn: center.box(size))
-        c.fill(disc, with: .color(base))
+        c.fill(disc, with: .color(.polar))
         c.stroke(disc, with: .color(.white), lineWidth: 1.3)
-        c.draw(Text(Image(systemName: symbol)).font(.system(size: size * 0.53, weight: .black))
-            .foregroundColor(color), at: center)
-    }
-
-    private func guide(_ c: GraphicsContext, slide: Slide, heading: Direction) {
-        let tint = slide.failed ? Color.orange : .mintIce
-        if let b = slide.blockOrigin, let end = slide.blockPath.last {
-            track(c, [b] + slide.blockPath, tint: .white, base: .indigo)
-            var ghost = c
-            ghost.opacity = 0.68
-            ghost.sprite("movable-block-v1", at: grid.center(end), size: tile)
-        }
-        let path = [state.position] + slide.path
-        let bent = zip(path, slide.path).contains { $0.next(heading) != $1 }
-        track(c, path, tint: tint, base: .polar)
-        let destination = grid.center(slide.state.position)
-        if slide.failed {
-            badge(c, center: destination, symbol: "exclamationmark", color: .white, base: .red)
-        } else if bent && state.position != slide.state.position {
-            badge(c, center: destination, symbol: "circle.fill", color: tint, base: .polar)
-        }
-        if bent {
-            let start = grid.center(state.position)
-            let arrow = start.towards(grid.center(state.position.next(heading)), 0.67)
-            badge(c, center: arrow, symbol: "arrow." + heading.rawValue, color: tint, base: .polar)
-        } else if !slide.failed {
-            badge(c, center: destination, symbol: "arrow." + heading.rawValue, color: tint, base: .polar)
-        }
-    }
-
-    private func track(_ c: GraphicsContext, _ squares: [Square], tint: Color, base: Color) {
-        guard let first = squares.first else { return }
-        var line = Path()
-        line.move(to: grid.center(first))
-        for p in squares.dropFirst() { line.addLine(to: grid.center(p)) }
-        c.stroke(line, with: .color(base.opacity(0.78)),
-                 style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-        c.stroke(line, with: .color(tint),
-                 style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [4, 6]))
+        c.draw(Text(Image(systemName: "lock.fill")).font(.system(size: size * 0.53, weight: .black))
+            .foregroundColor(.sun), at: center)
     }
 
     private func trail(_ c: GraphicsContext, _ m: Motion) {
@@ -311,29 +262,32 @@ private extension RinkScene {
             let dx = after.x - before.x, dy = after.y - before.y
             let span = max(0.01, hypot(dx, dy))
             let v = CGVector(dx: dx / span, dy: dy / span)
-            let load = m.anticipation
             let hit = rebound(m.playerFinish)
             let distance = (m.undo ? CGFloat(m.route.count - 1) - m.player : m.player)
             let tilt = phase(distance * 3) * (1 - m.playerFinish)
             let center = m.center(grid, m.route, m.player)
-            let shift = tile * (0.075 * hit - 0.052 * load)
+            let shift = tile * 0.075 * hit
             pose.point = CGPoint(x: center.x + shift * v.dx, y: center.y + shift * v.dy)
-            pose.lean = v.dx * (19 * tilt - 9 * load - 12 * hit) + v.dy * 5 * tilt
-            pose.squash = (abs(v.dy) - abs(v.dx)) * (0.155 * hit - 0.05 * tilt) + 0.075 * load
+            pose.lean = v.dx * (19 * tilt - 12 * hit) + v.dy * 5 * tilt
+            pose.squash = (abs(v.dy) - abs(v.dx)) * (0.155 * hit - 0.05 * tilt)
             pose.gaze = CGVector(dx: v.dx * (1 - m.playerFinish), dy: v.dy * (1 - m.playerFinish))
-        } else if let preview, !reduced {
+        } else if let preview {
+            // A held swipe changes only the skater's expression and stance.
+            // Wall, ice and block reactions wait for a committed move.
             let ahead = grid.center(current.position.next(preview))
             let dx = (ahead.x - pose.point.x) / tile
             let dy = (ahead.y - pose.point.y) / tile
-            if let impact {
+            if let impact, !reduced {
                 let press = rebound(impact)
                 pose.point = pose.point.towards(ahead, 0.14 * press)
                 pose.lean = 12 * dx * press
                 pose.squash = 0.17 * (abs(dy) - abs(dx)) * press
-            } else if bump == nil {
-                pose.lean = dx * 6
+            } else {
                 pose.gaze = CGVector(dx: dx, dy: dy)
-                pose.point = pose.point.towards(ahead, 0.034)
+                if !reduced {
+                    pose.lean = dx * 6
+                    pose.point = pose.point.towards(ahead, 0.034)
+                }
             }
         }
         return pose

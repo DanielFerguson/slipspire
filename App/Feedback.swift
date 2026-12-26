@@ -1,7 +1,13 @@
 import UIKit
 import AVFAudio
+#if DEBUG
+import Observation
+#endif
 
 @MainActor
+#if DEBUG
+@Observable
+#endif
 final class Feedback {
     enum Cue: CaseIterable, Sendable {
         case glide, undo, blocked, win, summit, landing, unlock, fall
@@ -14,33 +20,72 @@ final class Feedback {
     private let soft = UIImpactFeedbackGenerator(style: .soft)
     private let rigid = UIImpactFeedbackGenerator(style: .rigid)
 
-    func prepare() async {
-        guard sounds.isEmpty else { return }
-        let clips = await Task.detached(priority: .userInitiated) {
-            Cue.allCases.map { ($0, Self.effect($0)) }
-        }.value
-        guard !Task.isCancelled else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.ambient)
-        for (cue, data) in clips {
-            if let player = try? AVAudioPlayer(data: data) {
-                player.prepareToPlay()
-                sounds[cue] = player
-            }
-            await Task.yield()
+    private enum Touch {
+        case prepare, none, success, selection
+        case soft(CGFloat), rigid(CGFloat)
+    }
+
+    private static func touch(_ cue: Cue) -> Touch {
+        switch cue {
+        case .glide: .prepare
+        case .win, .summit: .success
+        case .landing: .soft(0.50)
+        case .powder: .soft(0.29)
+        case .block, .fall: .rigid(0.90)
+        case .blocked, .crack, .crystal: .rigid(0.57)
+        case .wind: .none
+        case .undo, .unlock, .clear, .target, .clean: .selection
         }
+    }
+
+    #if DEBUG
+    var previewSoundsReady: Bool { sounds.count == Cue.allCases.count }
+
+    // The lab reports the same parameters used by the player. Preparing
+    // the soft generator as a glide starts doesn't produce an impact.
+    static func previewDetails(_ cue: Cue) -> (milliseconds: Int, haptic: String?) {
+        let label: String? = switch touch(cue) {
+        case .prepare, .none: nil
+        case .success: "Success notification"
+        case .selection: "Selection"
+        case .soft(let strength): "Soft impact \(Int((strength * 100).rounded()))%"
+        case .rigid(let strength): "Rigid impact \(Int((strength * 100).rounded()))%"
+        }
+        return (Int((parameters(cue).seconds * 1000).rounded()), label)
+    }
+    #endif
+
+    func prepare() async {
+        guard sounds.count != Cue.allCases.count else { return }
+        let players = await Self.makePlayers()
+        guard !Task.isCancelled else { return }
+        sounds = players
+    }
+
+    // Both initialising a player and activating its audio route can block.
+    // Transfer the finished players to the main actor exactly once.
+    @concurrent private static func makePlayers() async -> sending [Cue: AVAudioPlayer] {
+        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        var players: [Cue: AVAudioPlayer] = [:]
+        for cue in Cue.allCases {
+            guard !Task.isCancelled else { break }
+            if let player = try? AVAudioPlayer(data: effect(cue)) {
+                player.prepareToPlay()
+                players[cue] = player
+            }
+        }
+        return players
     }
 
     func play(_ cue: Cue, options: Options) {
         if options.haptics {
-            switch cue {
-            case .glide: soft.prepare()
-            case .win, .summit: notification.notificationOccurred(.success)
-            case .landing: soft.impactOccurred(intensity: 0.50)
-            case .powder: soft.impactOccurred(intensity: 0.29)
-            case .block, .fall: rigid.impactOccurred(intensity: 0.90)
-            case .blocked, .crack, .crystal: rigid.impactOccurred(intensity: 0.57)
-            case .wind: break
-            default: selection.selectionChanged()
+            switch Self.touch(cue) {
+            case .prepare: soft.prepare()
+            case .success: notification.notificationOccurred(.success)
+            case .soft(let strength): soft.impactOccurred(intensity: strength)
+            case .rigid(let strength): rigid.impactOccurred(intensity: strength)
+            case .none: break
+            case .selection: selection.selectionChanged()
             }
         }
         guard options.sound else { return }
@@ -48,10 +93,8 @@ final class Feedback {
         sounds[cue]?.play()
     }
 
-    // Short non-musical cues. Bake once off the display thread so the first
-    // gesture doesn't have to synthesize or prepare any samples.
-    nonisolated static func effect(_ cue: Cue) -> Data {
-        let parameters: (Double, Double, Double) = switch cue {
+    nonisolated private static func parameters(_ cue: Cue) -> (start: Double, end: Double, seconds: Double) {
+        switch cue {
         case .glide: (340, 520, 0.11)
         case .wind: (545, 830, 0.135)
         case .powder: (225, 104, 0.13)
@@ -69,7 +112,12 @@ final class Feedback {
         case .undo: (390, 265, 0.09)
         case .win: (560, 980, 0.28)
         }
-        let (start, end, seconds) = parameters
+    }
+
+    // Short non-musical cues. Bake once off the display thread so the first
+    // gesture doesn't have to synthesize or prepare any samples.
+    nonisolated static func effect(_ cue: Cue) -> Data {
+        let (start, end, seconds) = parameters(cue)
         let rate = 22_050
         let frames = Int(Double(rate) * seconds)
         var data = Data()

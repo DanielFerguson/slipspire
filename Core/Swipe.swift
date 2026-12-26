@@ -1,7 +1,7 @@
 import Foundation
 
 // Classify the current displacement from touch-down. The final sample decides
-// the move, even when the player has previewed several alternatives.
+// the move, even when the player has changed direction.
 struct Swipe: Equatable {
     let attempt: UUID
     let count: Int

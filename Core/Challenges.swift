@@ -65,7 +65,7 @@ extension Attempt {
         case "ridges": return "Cross the low side. The raised edge stops you."
         case "powder": return "Snow stops you on the tile. Crystals stop you before it."
         case "summit": return "Trace the whole glide before you commit."
-        default: return "Hold a swipe to preview. Slide back to cancel."
+        default: return "Lift to glide. Slide back to cancel."
         }
     }
 }

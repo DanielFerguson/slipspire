@@ -30,6 +30,9 @@ struct Results: View {
         if !game.run.clean { return "Replay without Undo for the Clean star." }
         if game.run.assisted { return "Replay without Show move to earn Solo." }
         if game.whiteoutActive { return "You found the beacon through the snow." }
+        #if DEBUG
+        if game.isPlaytesting && game.finale { return "Summit rehearsal complete. Your campaign is unchanged." }
+        #endif
         if game.finale { return "All \(game.courses.count) beacons lit. \(game.stars) stars collected." }
         if game.chapterEnd { return "Next stop, \(game.courses[game.index + 1].chapter)." }
         return "Shortest route without Undo or Show move."
@@ -165,10 +168,11 @@ struct Results: View {
                         .accessibilityHint("Replay with fading ice. Earn a snowflake without using Show move.")
                         .accessibilityIdentifier("whiteout")
                 }
-                Button(game.finale ? "Home" : "Courses") {
-                    if game.finale { game.page = .home } else { game.showCourses(at: game.index) }
-                }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                #if DEBUG
+                if !game.isPlaytesting { courseButton }
+                #else
+                courseButton
+                #endif
             }
             .font(.headline)
             .minimumScaleFactor(0.8)
@@ -188,7 +192,17 @@ struct Results: View {
         }
     }
 
+    private var courseButton: some View {
+        Button(game.finale ? "Home" : "Courses") {
+            if game.finale { game.page = .home } else { game.showCourses(at: game.index) }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+    }
+
     private var nextLabel: String {
+        #if DEBUG
+        if game.isPlaytesting { return game.finale ? "Playtest menu" : "Next level" }
+        #endif
         if game.finale { return "View courses" }
         if game.chapterEnd { return "Explore \(game.courses[game.index + 1].chapter)" }
         return game.progress.bookmarks[game.courses[game.index + 1].id] == nil ? "Next course" : "Resume next course"
