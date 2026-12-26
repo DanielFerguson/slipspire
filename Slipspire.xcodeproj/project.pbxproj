@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0D98551F8DE1A2C4F89FC383 /* CourseList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8672FDC7A9F4B1D9CC2C0907 /* CourseList.swift */; };
+		1236A3333CADB7CA2DE670AA /* Reactions.swift in Sources */ = {isa = PBXBuildFile; fileRef = C307CB606E4CEADC6EE879D0 /* Reactions.swift */; };
 		1367492AC249D5533E0F6F4C /* Course.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E0C91D0B6B42A6278D9754 /* Course.swift */; };
 		17B28983803C3F8130E2E063 /* Campaign.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685B39DF3D649163727D7242 /* Campaign.swift */; };
 		20C4E2E35622971C08EFCFBE /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A1FA564DE49BE544E73AD40 /* Theme.swift */; };
@@ -17,11 +18,15 @@
 		42C7D3E1060A0C7E0085AA9C /* Courses in Resources */ = {isa = PBXBuildFile; fileRef = D86A63F9D5098079D5AFA9CB /* Courses */; };
 		4E4C87A155B1AB74309A896B /* GameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD86907C435A8BBBAF2BC6E5 /* GameView.swift */; };
 		55F5D47D994BAC259BAEC277 /* Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB6C2CDD497EC863F3BC00C /* Swipe.swift */; };
+		57B3B7AB2A7239BE4BE95AF6 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC4FB34B26C032738D40C01 /* Feedback.swift */; };
 		5AF766E42F73B8099DBA5D3A /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF3E43DE26A51F9E7389D362 /* Home.swift */; };
 		600FE9AAFA9D7ED88FCAA764 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 85B46620E33DE8B00B26A1DE /* Assets.xcassets */; };
 		82528342AA23F25C06848B4C /* Artwork in Resources */ = {isa = PBXBuildFile; fileRef = 6981E6BED765AC579C8E3CF6 /* Artwork */; };
+		835391DDB92CC93B497B0ACE /* GlideTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E27FBE725BDC2862F7A48E0 /* GlideTiming.swift */; };
 		901E7C73A599B11CB6F52E34 /* SlipspireApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF8C331BA01FDB9B5EE7AFB /* SlipspireApp.swift */; };
+		99683B52E8D8630ACB0349C1 /* Flight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D25C023856C5DD1D0F8ABE /* Flight.swift */; };
 		AADFFA1B79F998B47042620A /* Board.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE17E04379D94D45C59A37ED /* Board.swift */; };
+		BB9C7EE1B58AEBEE11A566D5 /* RinkScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6B28EB351EC8A87691D4A3 /* RinkScene.swift */; };
 		C743A51D1389AC3BBBA349F0 /* Challenges.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4650BC9052C5CA2446A5FC /* Challenges.swift */; };
 		D90AF9A61C2D71ADFE80EB80 /* SlipspireUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5DC754E7CE98F32A834786 /* SlipspireUITests.swift */; };
 		D98A9347E16F34BC059098D0 /* Results.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FD6B41DC70842BF92E6FB12 /* Results.swift */; };
@@ -43,6 +48,7 @@
 		3BF8C331BA01FDB9B5EE7AFB /* SlipspireApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipspireApp.swift; sourceTree = "<group>"; };
 		506BF81F88A8B9E8AA903BC5 /* Slipspire.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Slipspire.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		507E46B8A224B2DAA4718885 /* Attempt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Attempt.swift; sourceTree = "<group>"; };
+		5E27FBE725BDC2862F7A48E0 /* GlideTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlideTiming.swift; sourceTree = "<group>"; };
 		640A4C2A4D28D6DD3009AC27 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		685B39DF3D649163727D7242 /* Campaign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Campaign.swift; sourceTree = "<group>"; };
 		6981E6BED765AC579C8E3CF6 /* Artwork */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Artwork; path = App/Artwork; sourceTree = SOURCE_ROOT; };
@@ -52,11 +58,15 @@
 		85B46620E33DE8B00B26A1DE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8672FDC7A9F4B1D9CC2C0907 /* CourseList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CourseList.swift; sourceTree = "<group>"; };
 		908D02539447C2000217E20C /* SlipspireUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SlipspireUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		98D25C023856C5DD1D0F8ABE /* Flight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Flight.swift; sourceTree = "<group>"; };
 		9AB6C2CDD497EC863F3BC00C /* Swipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Swipe.swift; sourceTree = "<group>"; };
 		A3887AE8287A0A71DA633224 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		AE17E04379D94D45C59A37ED /* Board.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Board.swift; sourceTree = "<group>"; };
 		B0E0C91D0B6B42A6278D9754 /* Course.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Course.swift; sourceTree = "<group>"; };
+		BA6B28EB351EC8A87691D4A3 /* RinkScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RinkScene.swift; sourceTree = "<group>"; };
+		C307CB606E4CEADC6EE879D0 /* Reactions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reactions.swift; sourceTree = "<group>"; };
 		C48A99BA253BA7C1F3370C39 /* RouteIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteIndex.swift; sourceTree = "<group>"; };
+		CEC4FB34B26C032738D40C01 /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 		CF3E43DE26A51F9E7389D362 /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		D86A63F9D5098079D5AFA9CB /* Courses */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Courses; path = App/Courses; sourceTree = SOURCE_ROOT; };
 		FD86907C435A8BBBAF2BC6E5 /* GameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameView.swift; sourceTree = "<group>"; };
@@ -71,11 +81,15 @@
 				AE17E04379D94D45C59A37ED /* Board.swift */,
 				8672FDC7A9F4B1D9CC2C0907 /* CourseList.swift */,
 				D86A63F9D5098079D5AFA9CB /* Courses */,
+				CEC4FB34B26C032738D40C01 /* Feedback.swift */,
+				98D25C023856C5DD1D0F8ABE /* Flight.swift */,
 				FD86907C435A8BBBAF2BC6E5 /* GameView.swift */,
 				CF3E43DE26A51F9E7389D362 /* Home.swift */,
 				A3887AE8287A0A71DA633224 /* Preferences.swift */,
 				640A4C2A4D28D6DD3009AC27 /* PrivacyInfo.xcprivacy */,
+				C307CB606E4CEADC6EE879D0 /* Reactions.swift */,
 				7FD6B41DC70842BF92E6FB12 /* Results.swift */,
+				BA6B28EB351EC8A87691D4A3 /* RinkScene.swift */,
 				3BF8C331BA01FDB9B5EE7AFB /* SlipspireApp.swift */,
 				3A1FA564DE49BE544E73AD40 /* Theme.swift */,
 			);
@@ -106,6 +120,7 @@
 				685B39DF3D649163727D7242 /* Campaign.swift */,
 				7C4650BC9052C5CA2446A5FC /* Challenges.swift */,
 				B0E0C91D0B6B42A6278D9754 /* Course.swift */,
+				5E27FBE725BDC2862F7A48E0 /* GlideTiming.swift */,
 				C48A99BA253BA7C1F3370C39 /* RouteIndex.swift */,
 				9AB6C2CDD497EC863F3BC00C /* Swipe.swift */,
 			);
@@ -226,10 +241,15 @@
 				C743A51D1389AC3BBBA349F0 /* Challenges.swift in Sources */,
 				1367492AC249D5533E0F6F4C /* Course.swift in Sources */,
 				0D98551F8DE1A2C4F89FC383 /* CourseList.swift in Sources */,
+				57B3B7AB2A7239BE4BE95AF6 /* Feedback.swift in Sources */,
+				99683B52E8D8630ACB0349C1 /* Flight.swift in Sources */,
 				4E4C87A155B1AB74309A896B /* GameView.swift in Sources */,
+				835391DDB92CC93B497B0ACE /* GlideTiming.swift in Sources */,
 				5AF766E42F73B8099DBA5D3A /* Home.swift in Sources */,
 				E6E904213980C54E688A37BF /* Preferences.swift in Sources */,
+				1236A3333CADB7CA2DE670AA /* Reactions.swift in Sources */,
 				D98A9347E16F34BC059098D0 /* Results.swift in Sources */,
+				BB9C7EE1B58AEBEE11A566D5 /* RinkScene.swift in Sources */,
 				35857349CB3A0CDAF3183AEB /* RouteIndex.swift in Sources */,
 				901E7C73A599B11CB6F52E34 /* SlipspireApp.swift in Sources */,
 				55F5D47D994BAC259BAEC277 /* Swipe.swift in Sources */,
@@ -326,7 +346,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = GZ7Q8532PQ;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -407,7 +427,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = GZ7Q8532PQ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

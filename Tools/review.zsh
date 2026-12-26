@@ -14,5 +14,5 @@ xcrun --sdk macosx swiftc -swift-version 6 -parse-as-library \
   -F "$sdk/System/iOSSupport/System/Library/Frameworks" \
   -L "$sdk/System/iOSSupport/usr/lib" \
   Core/*.swift App/*.swift~App/SlipspireApp.swift \
-  "$out/Session.swift" Tools/ReviewHarness.swift -o "$out/Run"
+  "$out/Session.swift" Tools/ReviewHarness.swift Tools/MotionChecks.swift -o "$out/Run"
 "$out/Run"

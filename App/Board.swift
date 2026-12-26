@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Courses include a solid perimeter. The raised bezel replaces those outer tiles.
-private struct Rink {
+struct Rink {
     let columns: Int
     let rows: Int
     let tile: CGFloat
@@ -20,7 +20,7 @@ private struct Rink {
     func cell(_ p: Square) -> CGRect { center(p).box(tile) }
 }
 
-private extension CGPoint {
+extension CGPoint {
     func box(_ side: CGFloat) -> CGRect {
         CGRect(x: x - side / 2, y: y - side / 2, width: side, height: side)
     }
@@ -30,7 +30,7 @@ private extension CGPoint {
     }
 }
 
-private extension Direction {
+extension Direction {
     var opposite: Direction {
         switch self {
         case .up: .down
@@ -55,6 +55,9 @@ struct Board: View {
     @Environment(\.accessibilityReduceMotion) private var systemReduced
     @GestureState private var drag: Swipe?
     @State private var impact: Date?
+    @State private var blink = false
+    @State private var reentry: Date?
+    @State private var fogStart: Date?
     @State private var fogged = false
     @State private var visited: Set<Square> = []
     @State private var fogAttempt: UUID?
@@ -117,21 +120,49 @@ struct Board: View {
         .accessibilityAction(named: "Glide right") { game.move(.right) }
         .accessibilityAction(named: "Glide down") { game.move(.down) }
         .accessibilityAction(named: "Glide left") { game.move(.left) }
+        .task(id: reduced || game.gliding || game.run.won || game.sheet != nil) {
+            blink = false
+            guard !reduced, !game.gliding, !game.run.won, game.sheet == nil else { return }
+            // Just two redraws per blink. No display link on a resting board.
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .seconds(3.6))
+                    blink = true
+                    try await Task.sleep(for: .milliseconds(115))
+                    blink = false
+                } catch { return }
+            }
+        }
+        .onChange(of: game.attemptID) {
+            if !reduced { reentry = Date() }
+        }
+        .task(id: reentry) {
+            guard reentry != nil else { return }
+            try? await Task.sleep(for: .milliseconds(290))
+            if !Task.isCancelled { reentry = nil }
+        }
         .task(id: game.bumpID) {
             impact = nil
             guard game.blocked != nil, !reduced else { return }
             impact = Date()
-            try? await Task.sleep(for: .milliseconds(190))
+            try? await Task.sleep(for: .milliseconds(240))
             if !Task.isCancelled { impact = nil }
         }
         .task(id: game.whiteoutActive ? game.attemptID : nil) {
+            fogStart = nil
             guard game.whiteoutActive else { fogAttempt = nil; return }
             fogAttempt = game.attemptID
             visited = game.run.visited
             fogged = game.run.count > 0
             guard !fogged else { return }
             try? await Task.sleep(for: .milliseconds(1500))
-            if !Task.isCancelled { fogged = true }
+            guard !Task.isCancelled else { return }
+            fogged = true
+            if !reduced {
+                fogStart = Date()
+                try? await Task.sleep(for: .milliseconds(550))
+                if !Task.isCancelled { fogStart = nil }
+            }
         }
         .onChange(of: game.gliding ? -1 : game.run.count) { _, count in
             // Reveal each new cell as the token passes it, never ahead of time.
@@ -156,15 +187,15 @@ struct Board: View {
     @ViewBuilder private func pieces(_ grid: Rink) -> some View {
         let flight = reduced ? nil : game.flight
         let bump = reduced || game.blocked == nil ? nil : impact
+        let snow = reduced ? nil : fogStart
+        let reappear = reduced || flight != nil ? nil : reentry
         let scene = RinkScene(course: game.course, grid: grid, state: game.run.state,
                               flight: flight, bump: bump, preview: preview,
-                              memory: hidden ? (fogAttempt == game.attemptID ? visited : game.run.visited) : nil)
-        if flight != nil || bump != nil {
-            TimelineView(.animation) { tick in
-                Canvas { context, _ in scene.draw(in: context, at: tick.date) }
-            }
-        } else {
-            Canvas { context, _ in scene.draw(in: context, at: .distantPast) }
+                              memory: hidden ? (fogAttempt == game.attemptID ? visited : game.run.visited) : nil,
+                              fogStart: snow, reentry: reappear, blink: blink && !reduced, reduced: reduced)
+        let moving = flight != nil || bump != nil || snow != nil || reappear != nil
+        TimelineView(.animation(paused: !moving)) { tick in
+            Canvas { context, _ in scene.draw(in: context, at: tick.date) }
         }
     }
 
@@ -197,7 +228,7 @@ struct Board: View {
 }
 
 // Dragging, sliding, and bumping only invalidate the foreground.
-private struct IceSurface: View, Equatable {
+struct IceSurface: View, Equatable {
     let course: Course
     let grid: Rink
 
@@ -290,7 +321,7 @@ private struct IceSurface: View, Equatable {
     }
 }
 
-private extension GraphicsContext {
+extension GraphicsContext {
     @MainActor func sprite(_ name: String, at p: CGPoint, size: CGFloat) {
         draw(Art.image(name), in: p.box(size))
     }
@@ -298,270 +329,5 @@ private extension GraphicsContext {
     func shadow(at p: CGPoint, tile: CGFloat) {
         let base = CGRect(x: p.x - tile * 0.32, y: p.y + tile * 0.19, width: tile * 0.64, height: tile * 0.20)
         fill(Path(ellipseIn: base), with: .color(Color.polar.opacity(0.22)))
-    }
-}
-
-// The same path is traversed in reverse for undo. A block starts sliding on
-// contact, then continues while the player rests in its original square.
-private struct Motion {
-    let route: [Square]
-    let player: CGFloat
-    let crate: CGFloat
-    let finish: CGFloat
-    let undo: Bool
-
-    init(_ flight: Flight, date: Date) {
-        let slide = flight.slide
-        route = [flight.origin.position] + slide.path
-        undo = flight.isUndo
-        let phase = min(1, max(0, date.timeIntervalSince(flight.start) / max(0.001, flight.duration)))
-        let travel = slide.failed ? 0.64 : 0.82
-        let t = min(1, phase / travel)
-        // A short acceleration and coast, followed by a sharper braking phase.
-        let distance = t + 0.52 * t * (1 - t) * (2 * t - 1)
-        let playerSteps = CGFloat(slide.path.count)
-        let totalSteps = playerSteps + CGFloat(max(0, slide.blockPath.count - 1))
-        let step = totalSteps * (undo ? 1 - distance : distance)
-        player = min(playerSteps, step)
-        crate = max(0, step - playerSteps + 1)
-        finish = min(1, max(0, (phase - travel) / (1 - travel)))
-    }
-
-    func center(_ grid: Rink, _ path: [Square], _ progress: CGFloat) -> CGPoint {
-        let i = min(path.count - 1, max(0, Int(progress)))
-        let start = grid.center(path[i])
-        guard i + 1 < path.count else { return start }
-        return start.towards(grid.center(path[i + 1]), max(0, progress - CGFloat(i)))
-    }
-
-    var crossed: [Square] {
-        let i = max(0, min(route.count - 1, Int(player + 0.5)))
-        return undo ? Array(route[i...].reversed()) : Array(route[...i])
-    }
-
-    // Switches and runes change as the token crosses each cell. A pressure
-    // plate keeps the old gate open until the new landing, as in the model.
-    func visibleState(_ flight: Flight, course: Course) -> PuzzleState {
-        if player >= CGFloat(route.count - 1) { return flight.slide.state }
-        var state = flight.origin
-        for cell in route.dropFirst().prefix(Int(player + 0.3)) {
-            if let group = course.toggleSwitches[cell] {
-                if state.toggled.remove(group) == nil { state.toggled.insert(group) }
-            }
-            if let rune = course.runes[cell] { state.collected.insert(rune) }
-        }
-        return state
-    }
-}
-
-@MainActor
-private struct RinkScene {
-    let course: Course
-    let grid: Rink
-    let state: PuzzleState
-    let flight: Flight?
-    let bump: Date?
-    let preview: Direction?
-    let memory: Set<Square>?
-    private var tile: CGFloat { grid.tile }
-
-    func draw(in context: GraphicsContext, at date: Date) {
-        let motion = flight.map { Motion($0, date: date) }
-        let current: PuzzleState
-        if let motion, let flight {
-            current = motion.visibleState(flight, course: course)
-        } else {
-            current = state
-        }
-        var point = grid.center(current.position)
-        let fall = flight?.slide.failed == true
-        let finish = motion?.finish ?? 0
-        var lean: CGFloat = 0
-        var squeeze: CGFloat = 0
-        if let motion {
-            point = motion.center(grid, motion.route, motion.player)
-            let behind = motion.center(grid, motion.route, motion.player + (motion.undo ? 0.5 : -0.5))
-            lean = (point.x - behind.x) / tile * 28 * (1 - finish)
-            squeeze = 0.09 * sin(.pi * finish)
-        }
-        if let bump, let preview {
-            let t = min(1, max(0, date.timeIntervalSince(bump) / 0.19))
-            let press = sin(.pi * t) * (1 - t)
-            point = point.towards(grid.center(current.position.next(preview)), 0.16 * press)
-            squeeze = 0.16 * press
-        }
-
-        let breaking = flight?.slide.failure == .fragile && finish > 0
-        mechanisms(context, current, breaking: breaking)
-        let blocks = flight?.origin.blocks ?? state.blocks
-        for cell in blocks where cell != flight?.slide.blockOrigin {
-            crate(context, at: grid.center(cell))
-        }
-        if let motion, let slide = flight?.slide, let b = slide.blockOrigin {
-            crate(context, at: motion.center(grid, [b] + slide.blockPath, motion.crate))
-        }
-        let predicted = preview.map { course.slide(from: state, toward: $0) }
-        if let predicted, let preview, predicted.moved {
-            guide(context, slide: predicted, heading: preview)
-        }
-        if let motion {
-            trail(context, motion)
-            if finish > 0 {
-                burst(context, at: point, t: finish, fall: fall, won: current.won)
-            }
-        }
-        if let memory {
-            let cells = motion?.crossed ?? [current.position]
-            mist(context, current: cells.last ?? current.position, seen: memory.union(cells))
-        }
-
-        let scale = fall ? 1 - 0.86 * finish : 1
-        var token = context
-        token.opacity = fall ? 1 - finish : 1
-        token.shadow(at: point, tile: tile * scale)
-        token.translateBy(x: point.x, y: point.y)
-        token.rotate(by: .degrees(lean + (fall ? 75 * finish : 0)))
-        token.scaleBy(x: scale * (1 + squeeze), y: scale * (1 - squeeze))
-        token.addFilter(.shadow(color: Color.polar.opacity(0.4), radius: 1.6, y: 2))
-        let face = current.won ? "victory-mascot-v1" : ((bump != nil || fall) ? "settings-mascot-v1" : "player-token-v1")
-        token.sprite(face, at: .zero, size: tile)
-        if let preview, predicted?.moved == false {
-            let p = point.towards(grid.center(current.position.next(preview)), 0.34)
-            badge(context, center: p, symbol: "xmark", color: .white, base: .pink)
-        }
-    }
-
-    private func mechanisms(_ c: GraphicsContext, _ s: PuzzleState, breaking: Bool) {
-        let beacon = grid.center(course.goal)
-        let active = course.goalActive(s)
-        let glow = active ? Color.mintIce : Color.sun
-        c.fill(Path(ellipseIn: beacon.box(tile * 0.97)), with: .color(glow.opacity(0.5)))
-        c.stroke(Path(ellipseIn: beacon.box(tile * 0.9)), with: .color(Color.teal.opacity(0.85)), lineWidth: 1.4)
-        c.sprite("goal-beacon-v1", at: beacon, size: tile * 0.98)
-        if !active {
-            c.sprite("goal-seal-v1", at: beacon, size: tile)
-            badge(c, center: beacon, symbol: "lock.fill", color: .sun, base: .polar)
-        }
-        for p in course.fragile {
-            let crack = s.cracked.contains(p)
-            let phase = breaking && p == s.position ? "breaking" : (crack ? "cracked" : "fresh")
-            c.sprite("fragile-\(phase)-v1", at: grid.center(p), size: tile * 1.08)
-            if crack {
-                let inset = grid.cell(p).insetBy(dx: tile * 0.065, dy: tile * 0.065)
-                let edge = Path(roundedRect: inset, cornerRadius: tile * 0.19)
-                c.fill(edge, with: .color(.orange.opacity(0.20)))
-                c.stroke(edge, with: .color(.orange), style: StrokeStyle(lineWidth: 2, dash: [5, 3]))
-            }
-        }
-        for (p, group) in course.pressureSwitches {
-            c.sprite(s.pressure == group ? "pressure-on-v1" : "pressure-off-v1", at: grid.center(p), size: tile)
-        }
-        for (p, group) in course.toggleSwitches {
-            c.sprite(s.toggled.contains(group) ? "toggle-on-v1" : "toggle-off-v1", at: grid.center(p), size: tile)
-        }
-        for (p, group) in course.gates {
-            c.sprite(s.gateOpen(group) ? "gate-open-v1" : "gate-closed-v1", at: grid.center(p), size: tile * 1.06)
-        }
-        for (p, rune) in course.runes {
-            c.sprite(s.collected.contains(rune) ? "rune-collected-v1" : "rune-v1", at: grid.center(p), size: tile)
-        }
-    }
-
-    private func crate(_ c: GraphicsContext, at point: CGPoint) {
-        c.shadow(at: point, tile: tile)
-        c.sprite("movable-block-v1", at: point, size: tile * 1.1)
-    }
-
-    private func mist(_ c: GraphicsContext, current: Square, seen: Set<Square>) {
-        let snow = Art.image("whiteout-v1")
-        var remembered = seen
-        for p in seen {
-            for d in Direction.allCases { remembered.insert(p.next(d)) }
-        }
-        for y in 1...grid.rows {
-            for x in 1...grid.columns {
-                let p = Square(x: x, y: y)
-                guard current.distance(to: p) > 1 else { continue }
-                var fog = c
-                fog.opacity = remembered.contains(p) ? 0.55 : 1
-                let rect = grid.cell(p)
-                fog.clip(to: Path(rect))
-                fog.draw(snow, in: grid.center(p).box(tile * 1.21))
-            }
-        }
-    }
-
-    private func badge(_ c: GraphicsContext, center: CGPoint, symbol: String, color: Color, base: Color) {
-        let size = min(36, tile * 0.58)
-        let disc = Path(ellipseIn: center.box(size))
-        c.fill(disc, with: .color(base))
-        c.stroke(disc, with: .color(.white), lineWidth: 1.3)
-        c.draw(Text(Image(systemName: symbol)).font(.system(size: size * 0.53, weight: .black))
-            .foregroundColor(color), at: center)
-    }
-
-    private func guide(_ c: GraphicsContext, slide: Slide, heading: Direction) {
-        let tint = slide.failed ? Color.orange : .mintIce
-        if let b = slide.blockOrigin, let end = slide.blockPath.last {
-            track(c, [b] + slide.blockPath, tint: .white, base: .indigo)
-            var ghost = c
-            ghost.opacity = 0.68
-            ghost.sprite("movable-block-v1", at: grid.center(end), size: tile)
-        }
-        let path = [state.position] + slide.path
-        let bent = zip(path, slide.path).contains { $0.next(heading) != $1 }
-        track(c, path, tint: tint, base: .polar)
-        let destination = grid.center(slide.state.position)
-        if slide.failed {
-            badge(c, center: destination, symbol: "exclamationmark", color: .white, base: .red)
-        } else if bent && state.position != slide.state.position {
-            badge(c, center: destination, symbol: "circle.fill", color: tint, base: .polar)
-        }
-        if bent {
-            let start = grid.center(state.position)
-            let arrow = start.towards(grid.center(state.position.next(heading)), 0.67)
-            badge(c, center: arrow, symbol: "arrow." + heading.rawValue, color: tint, base: .polar)
-        } else if !slide.failed {
-            badge(c, center: destination, symbol: "arrow." + heading.rawValue, color: tint, base: .polar)
-        }
-    }
-
-    private func track(_ c: GraphicsContext, _ squares: [Square], tint: Color, base: Color) {
-        guard let first = squares.first else { return }
-        var line = Path()
-        line.move(to: grid.center(first))
-        for p in squares.dropFirst() { line.addLine(to: grid.center(p)) }
-        c.stroke(line, with: .color(base.opacity(0.78)),
-                 style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-        c.stroke(line, with: .color(tint),
-                 style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [4, 6]))
-    }
-
-    private func trail(_ c: GraphicsContext, _ m: Motion) {
-        var tail = Path()
-        let back: CGFloat = m.undo ? 1 : -1
-        tail.move(to: m.center(grid, m.route, m.player))
-        for i in 1...16 {
-            let step = max(0, m.player + back * CGFloat(i) * 0.105)
-            tail.addLine(to: m.center(grid, m.route, step))
-        }
-        let fade = 1 - m.finish
-        c.stroke(tail, with: .color(.cyan.opacity(0.5 * fade)),
-                 style: StrokeStyle(lineWidth: tile * 0.19, lineCap: .round, lineJoin: .round))
-        c.stroke(tail, with: .color(.white.opacity(0.94 * fade)),
-                 style: StrokeStyle(lineWidth: tile * 0.08, lineCap: .round, lineJoin: .round))
-    }
-
-    private func burst(_ c: GraphicsContext, at p: CGPoint, t: CGFloat, fall: Bool, won: Bool) {
-        let color: Color = fall ? .orange : (won ? .mintIce : .white)
-        let radius = tile * (0.32 + (won ? 0.83 : 0.44) * t)
-        c.stroke(Path(ellipseIn: p.box(radius * 2)), with: .color(color.opacity(1 - t)),
-                 lineWidth: (1 - t) * tile * 0.055)
-        for i in 0..<11 {
-            let a = CGFloat(i) * .pi * 2 / 11
-            let r = radius * (i.isMultiple(of: 2) ? 1.14 : 1.34)
-            let q = CGPoint(x: p.x + r * cos(a), y: p.y + r * sin(a))
-            c.fill(Path(ellipseIn: q.box(tile * 0.079 * (1 - t))), with: .color(color))
-        }
     }
 }

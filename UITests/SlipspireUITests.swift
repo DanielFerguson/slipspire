@@ -139,7 +139,7 @@ final class SlipspireUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Solo"].exists)
     }
 
-    func testArrowsWithoutMotion() {
+    func testArrowsWithoutMotion() throws {
         launch()
         tap("start")
         tap("settings")
@@ -155,5 +155,74 @@ final class SlipspireUITests: XCTestCase {
         checkBoard(moves: 0, clean: false)
         tap("glide-right")
         ready(item("result"))
+        try verifyGoldMedals(clean: false)
+        tap("next")
+        checkBoard(moves: 0)
+    }
+
+
+    // An accessibility label can say "earned" even if an animation left the
+    // star at 5% scale. Inspect each medal, excluding the tally and crown.
+    private func verifyGoldMedals(clean: Bool = true) throws {
+        for id in ["clear", "target", "clean"] {
+            let medal = item("result-" + id)
+            ready(medal)
+            let earned = id != "clean" || clean
+            XCTAssertEqual(medal.label, id.capitalized + (earned ? " star earned" : " star missed"))
+            let image = try XCTUnwrap(medal.screenshot().image.cgImage)
+            let w = image.width, h = image.height
+            var rgba = [UInt8](repeating: 0, count: 4 * w * h)
+            try rgba.withUnsafeMutableBytes { storage in
+                let context = try XCTUnwrap(CGContext(data: storage.baseAddress, width: w, height: h,
+                    bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            }
+            let gold = stride(from: 0, to: rgba.count, by: 4).filter { i in
+                rgba[i] > 220 && rgba[i+1] > 138 && rgba[i+1] < 245 && rgba[i+2] < 143
+            }
+            if earned { XCTAssertGreaterThan(gold.count, w * h / 40, "Missing visible gold for " + id) }
+            else { XCTAssertLessThan(gold.count, w * h / 100, "Unexpected gold for " + id) }
+        }
+    }
+
+    func testMedalsRenderAndNextCourseReplacesTheWholeRun() throws {
+        launch()
+        tap("start")
+        checkBoard(moves: 0)
+        item("board").swipeRight()
+        ready(item("result"))
+        try verifyGoldMedals()
+        tap("next")
+        checkBoard(moves: 0)
+        XCTAssertFalse(item("result").exists)
+        XCTAssertFalse(app.buttons["replay"].exists)
+        XCTAssertEqual(item("target").value as? String, "2")
+        item("board").swipeUp()
+        checkBoard(moves: 1)
+        item("board").swipeLeft()
+        ready(item("result"))
+        try verifyGoldMedals()
+    }
+
+    func testChapterPagingAndPicker() {
+        launch()
+        tap("courseList")
+        ready(app.buttons["course-first_glide"])
+        app.swipeLeft()
+        let powder = app.buttons["course-powder_soft_landing"]
+        XCTAssertTrue(powder.waitForExistence(timeout: 5))
+        XCTAssertTrue(powder.isHittable)
+        app.swipeRight()
+        ready(app.buttons["course-first_glide"])
+        tap("next-foundation")
+        XCTAssertTrue(powder.waitForExistence(timeout: 5))
+        tap("chapters")
+        tap("jump-summit")
+        let summit = app.buttons["course-summit_snow_shelf"]
+        XCTAssertTrue(summit.waitForExistence(timeout: 5))
+        XCTAssertTrue(summit.isHittable)
+        tap("previous-summit")
+        XCTAssertTrue(app.buttons["next-mechanisms"].waitForExistence(timeout: 5))
     }
 }

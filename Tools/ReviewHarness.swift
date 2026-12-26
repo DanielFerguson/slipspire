@@ -35,6 +35,7 @@ struct Review {
     @MainActor static func main() async throws {
         let root = Bundle.main.bundleURL
         let courses = try Campaign.read(root.appendingPathComponent("Courses"))
+        try MotionChecks.run(courses, output: root)
         let session = Session(courses: courses, store: nil)
         session.progress.options.sound = false
         session.progress.options.haptics = false
@@ -157,7 +158,12 @@ struct Review {
                 moves += 1
             }
             precondition(session.resultVisible && session.stars == 3 * (i + 1))
-            if i == 0 { try snapshot("Clear") }
+            if i == 0 {
+                try snapshot("Clear")
+                session.progress.options.reducedMotion = false
+                try snapshot("ClearMotion")
+                session.progress.options.reducedMotion = true
+            }
             if i == 11 { try snapshot("Foundation") }
         }
         precondition(session.stars == 153 && session.allClear && moves == 343)

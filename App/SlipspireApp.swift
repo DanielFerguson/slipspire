@@ -1,6 +1,5 @@
 import SwiftUI
 import Observation
-import AVFAudio
 
 @main
 struct SlipspireApp: App {
@@ -12,21 +11,13 @@ struct SlipspireApp: App {
                 RootView()
                     .environment(session)
                     .preferredColorScheme(.dark)
+                    .task(id: session.progress.options.sound) { await session.prepareFeedback() }
             } else {
                 ContentUnavailableView("Courses unavailable", systemImage: "snowflake",
                     description: Text("Slipspire couldn’t load the course library. Please reinstall this build."))
             }
         }
     }
-}
-
-struct Flight {
-    let id = UUID()
-    let origin: PuzzleState
-    let slide: Slide
-    let isUndo: Bool
-    let start = Date()
-    let duration: Double
 }
 
 struct Chapter: Identifiable {
@@ -182,6 +173,15 @@ final class Session {
         announce(notice)
     }
 
+    func prepareFeedback() async {
+        if progress.options.sound { await feedback.prepare() }
+    }
+
+    func rewardFeedback(_ order: Int) {
+        guard page == .game, resultVisible else { return }
+        feedback.play(order == 0 ? .clear : order == 1 ? .target : .clean, options: progress.options)
+    }
+
     func undo() {
         guard controlsEnabled, let direction = run.lastDirection else { return }
         clearNotice()
@@ -195,7 +195,7 @@ final class Session {
         notice = recovering ? "Back on a route to the beacon." : "Move undone. Restart for a fresh Clean star."
         feedback.play(.undo, options: progress.options)
         if !skipped {
-            animate(Flight(origin: run.state, slide: slide, isUndo: true, duration: reduced ? 0 : 0.17))
+            animate(Flight(course: course, origin: run.state, slide: slide, undo: true, reduced: reduced))
         } else { announce(notice) }
     }
 
@@ -228,28 +228,39 @@ final class Session {
             return
         }
         progress.save(run)
-        let length = slide.path.count + max(0, slide.blockPath.count - 1)
-        let time = max(slide.failed ? 0.40 : 0, 0.105 + 0.049 * Double(length))
         feedback.play(.glide, options: progress.options)
-        animate(Flight(origin: origin, slide: slide, isUndo: false, duration: reduced ? 0 : time))
+        animate(Flight(course: course, origin: origin, slide: slide, undo: false, reduced: reduced))
     }
 
     private func animate(_ action: Flight) {
         flight = action
         gliding = true
         Task { @MainActor in
-            if action.duration > 0 { try? await Task.sleep(for: .seconds(action.duration)) }
+            // Use the same timestamps as the renderer. Do not replay a queue
+            // of missed impacts if the app resumes after a long interruption.
+            func wait(until time: TimeInterval) async {
+                try? await Task.sleep(until: action.start + .seconds(time), clock: .continuous)
+            }
+            if !action.isUndo {
+                for cue in action.cues {
+                    await wait(until: cue.time)
+                    guard ContinuousClock.now < action.start + .seconds(cue.time + 0.1) else { continue }
+                    feedback.play(cue.effect, options: progress.options)
+                }
+                await wait(until: action.timing.impactTime)
+                if ContinuousClock.now < action.start + .seconds(action.timing.impactTime + 0.2) {
+                    feedback.play(impact(for: action), options: progress.options)
+                }
+            }
+            await wait(until: action.timing.duration)
             flight = nil
             if run.won {
-                feedback.play(chapterEnd ? .summit : .win, options: progress.options)
-                if !reduced { try? await Task.sleep(for: .milliseconds(170)) }
                 resultVisible = true
             } else if action.slide.failed {
                 attemptID = UUID()
                 notice = action.slide.failure == .fragile
                     ? "The ice broke. Fresh start, with every crack healed."
                     : "That wind loops back on itself. Try a new route."
-                feedback.play(.fall, options: progress.options)
             } else if !action.isUndo {
                 let old = action.origin
                 let opened = course.gates.values.contains { !old.gateOpen($0) && run.state.gateOpen($0) }
@@ -259,7 +270,6 @@ final class Session {
                 } else if opened { notice = "Gate open." }
                 else if old.cracked != run.state.cracked { notice = "Cracked ice breaks on the next crossing." }
                 else if action.slide.blockOrigin != nil { notice = "The block moved. Look for a new stopping point." }
-                feedback.play(collected || opened ? .unlock : .landing, options: progress.options)
                 checkRoute()
             }
             gliding = false
@@ -268,76 +278,19 @@ final class Session {
             }
         }
     }
-}
 
-@MainActor
-private final class Feedback {
-    enum Cue: CaseIterable { case glide, undo, blocked, win, summit, landing, unlock, fall }
-    private var sounds: [Cue: AVAudioPlayer] = [:]
-
-    func play(_ cue: Cue, options: Options) {
-        if options.haptics {
-            switch cue {
-            case .win, .summit: UINotificationFeedbackGenerator().notificationOccurred(.success)
-            case .glide: break
-            case .landing: UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.65)
-            case .blocked, .fall: UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
-            default: UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            }
+    private func impact(for flight: Flight) -> Feedback.Cue {
+        if run.won { return chapterEnd ? .summit : .win }
+        if flight.slide.failed { return .fall }
+        if flight.slide.blockOrigin != nil { return .block }
+        let old = flight.origin
+        let opened = course.gates.values.contains { !old.gateOpen($0) && run.state.gateOpen($0) }
+        if (old.collected != run.state.collected || opened) && !flight.cues.contains(where: { $0.effect == .unlock }) {
+            return .unlock
         }
-        guard options.sound else { return }
-        if sounds.isEmpty {
-            try? AVAudioSession.sharedInstance().setCategory(.ambient)
-            for c in Cue.allCases {
-                if let player = try? AVAudioPlayer(data: Self.effect(c)) {
-                    player.prepareToPlay()
-                    sounds[c] = player
-                }
-            }
-        }
-        sounds[cue]?.currentTime = 0
-        sounds[cue]?.play()
-    }
-
-    // Single short frequency sweeps follow the original game's feedback cues.
-    private static func effect(_ cue: Cue) -> Data {
-        let parameters: (Double, Double, Double) = switch cue {
-        case .glide: (340, 520, 0.09)
-        case .landing: (260, 115, 0.05)
-        case .summit: (480, 1220, 0.46)
-        case .unlock: (740, 1020, 0.16)
-        case .fall: (255, 62, 0.25)
-        case .blocked: (155, 105, 0.105)
-        case .undo: (390, 265, 0.09)
-        case .win: (560, 980, 0.28)
-        }
-        let (start, end, seconds) = parameters
-        let rate = 22_050
-        let frames = Int(Double(rate) * seconds)
-        var data = Data()
-        func write<T: FixedWidthInteger>(_ value: T) {
-            var sample = value.littleEndian
-            withUnsafeBytes(of: &sample) { data.append(contentsOf: $0) }
-        }
-        data.append(contentsOf: "RIFF".utf8)
-        write(UInt32(36 + frames * 2))
-        data.append(contentsOf: "WAVEfmt ".utf8)
-        write(UInt32(16))
-        write(UInt16(1))
-        write(UInt16(1))
-        write(UInt32(rate))
-        write(UInt32(rate * 2))
-        write(UInt16(2))
-        write(UInt16(16))
-        data.append(contentsOf: "data".utf8)
-        write(UInt32(frames * 2))
-        var phase = 0.0
-        for i in 0..<frames {
-            let fraction = Double(i) / Double(frames)
-            phase += 2 * Double.pi * (start + (end - start) * fraction) / Double(rate)
-            let gain = cue == .landing ? 1500.0 : 3500.0
-            write(Int16(gain * sin(phase) * sin(.pi * fraction)))
-        }
-        return data
+        if old.cracked != run.state.cracked && !flight.cues.contains(where: { $0.effect == .crack }) { return .crack }
+        if course.powder.contains(run.position) { return .powder }
+        if let contact = flight.contact, course.crystals.contains(contact) { return .crystal }
+        return .landing
     }
 }

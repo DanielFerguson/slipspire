@@ -29,10 +29,19 @@ struct ChapterArt: View {
 
 struct CourseList: View {
     @Environment(Session.self) private var game
-    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.accessibilityReduceMotion) private var systemReduced
     @State private var chaptersOpen = false
 
-    private var chapter: Chapter { game.chapters[game.browsing] }
+    let progress: Progress
+    let cleared: Int
+    private var reduced: Bool { game.reduced || systemReduced }
+
+    private var selection: Binding<Int?> {
+        Binding(get: { game.browsing }, set: { value in
+            guard let value, game.page == .courses, game.chapters.indices.contains(value) else { return }
+            game.browsing = value
+        })
+    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -49,59 +58,54 @@ struct CourseList: View {
                 Spacer(minLength: 0)
                 StarTotal()
             }
+            .padding(.horizontal, 16)
             .lineLimit(1).minimumScaleFactor(0.74)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
 
             GeometryReader { proxy in
-                let compact = proxy.size.height < 650
-                let gap: CGFloat = compact ? 7 : 11
-                let height = min(133, max(77, proxy.size.height * (chapter.range.count == 12 ? 0.15 : 0.21)))
-                let rows = (chapter.range.count + 1) / 2
-                let rowHeight = (proxy.size.height - height) / CGFloat(rows) - gap
-                VStack(spacing: gap) {
-                    banner.frame(height: height)
-                    if type.isAccessibilitySize || rowHeight < 71 {
-                        ScrollView {
-                            LazyVStack(spacing: gap) {
-                                ForEach(chapter.range, id: \.self) { i in
-                                    card(i, compact: false, large: true)
-                                }
+                let size = proxy.size
+                if reduced {
+                    page(game.browsing, size: size)
+                        .id(game.browsing)
+                        .contentShape(Rectangle())
+                        .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { value in
+                            let delta = value.translation
+                            if abs(delta.width) > max(55, abs(delta.height) * 1.6) {
+                                select(game.browsing + (delta.width < 0 ? 1 : -1))
+                            }
+                        })
+                } else {
+                    // The scroll view owns the pan, so an interrupted swipe can
+                    // reverse in place and a vertical drag can still scroll cards.
+                    ScrollView(.horizontal) {
+                        LazyHStack(spacing: 0) {
+                            ForEach(game.chapters.indices, id: \.self) { i in
+                                page(i, size: size)
+                                    .accessibilityElement(children: .contain)
+                                    .accessibilityHidden(i != game.browsing)
                             }
                         }
-                    } else {
-                        VStack(spacing: gap) {
-                            ForEach(0..<rows, id: \.self) { row in
-                                let i = chapter.range.lowerBound + row * 2
-                                HStack(spacing: gap) {
-                                    card(i, compact: rowHeight < 90, large: false)
-                                    if i + 1 < chapter.range.upperBound {
-                                        card(i + 1, compact: rowHeight < 90, large: false)
-                                    }
-                                }
-                                .frame(height: min(116, rowHeight))
+                        .scrollTargetLayout()
+                        .background {
+                            GeometryReader { strip in
+                                let x = strip.frame(in: .named("chapters")).minX
+                                Color.clear.preference(key: ChapterPosition.self, value: -x / max(1, size.width))
                             }
-                        }
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                        if chapter.range.count < 10 && proxy.size.height > 540 {
-                            Spacer(minLength: 1)
-                            footnote
-                            Spacer(minLength: 1)
                         }
                     }
+                    .scrollIndicators(.hidden, axes: .horizontal)
+                    .scrollTargetBehavior(.paging)
+                    .scrollPosition(id: selection, anchor: .center)
+                    .coordinateSpace(name: "chapters")
                 }
-                .id(chapter.id)
-                .transition(game.reduced ? .identity : .opacity)
-                .animation(game.reduced ? nil : .easeOut(duration: 0.18), value: chapter.id)
             }
-            .contentShape(Rectangle())
-            .simultaneousGesture(DragGesture(minimumDistance: 30).onEnded { value in
-                let delta = value.translation
-                if abs(delta.width) > max(55, abs(delta.height) * 1.6) { change(delta.width < 0 ? 1 : -1) }
-            })
         }
-        .padding(.horizontal, 16)
         .padding(.top, 9)
         .padding(.bottom, 12)
+        .onChange(of: game.browsing) { _, i in
+            guard game.page == .courses, UIAccessibility.isVoiceOverRunning else { return }
+            UIAccessibility.post(notification: .pageScrolled, argument: game.chapters[i].title)
+        }
         .sheet(isPresented: $chaptersOpen) {
             NavigationStack {
                 ScrollView {
@@ -121,9 +125,10 @@ struct CourseList: View {
                                     }
                                     Spacer()
                                     if game.browsing == i { Image(systemName: "checkmark").foregroundStyle(Color.mintIce) }
-                                    else if item.range.lowerBound > game.cleared { Image(systemName: "lock.fill") }
+                                    else if item.range.lowerBound > cleared { Image(systemName: "lock.fill") }
                                 }.padding(10).iceGlass()
                             }.buttonStyle(Press())
+                            .accessibilityIdentifier("jump-" + item.id)
                         }
                     }.padding(.horizontal)
                 }
@@ -135,11 +140,66 @@ struct CourseList: View {
         }
     }
 
-    private func change(_ delta: Int) {
-        let next = game.browsing + delta
+    private func select(_ next: Int) {
         guard game.chapters.indices.contains(next) else { return }
-        game.browsing = next
-        UIAccessibility.post(notification: .announcement, argument: chapter.title)
+        withAnimation(reduced ? nil : .snappy(duration: 0.32)) { game.browsing = next }
+    }
+
+    private func page(_ i: Int, size: CGSize) -> some View {
+        ChapterPage(index: i, progress: progress, cleared: cleared, select: select)
+            .padding(.horizontal, 16)
+            .frame(width: size.width, height: size.height)
+    }
+}
+
+// The chapter is fixed for the life of this page, including while it slides offscreen.
+private struct ChapterPage: View {
+    @Environment(Session.self) private var game
+    @Environment(\.dynamicTypeSize) private var type
+    let index: Int
+    let progress: Progress
+    let cleared: Int
+    let select: (Int) -> Void
+    private var chapter: Chapter { game.chapters[index] }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let gap: CGFloat = proxy.size.height < 650 ? 7 : 11
+            let height = min(133, max(77, proxy.size.height * (chapter.range.count == 12 ? 0.15 : 0.21)))
+            let rows = (chapter.range.count + 1) / 2
+            let rowHeight = (proxy.size.height - height) / CGFloat(rows) - gap
+            VStack(spacing: gap) {
+                banner.frame(height: height)
+                if type.isAccessibilitySize || rowHeight < 71 {
+                    ScrollView {
+                        LazyVStack(spacing: gap) {
+                            ForEach(chapter.range, id: \.self) { i in
+                                card(i, compact: false, large: true)
+                            }
+                        }
+                    }
+                } else {
+                    VStack(spacing: gap) {
+                        ForEach(0..<rows, id: \.self) { row in
+                            let i = chapter.range.lowerBound + row * 2
+                            HStack(spacing: gap) {
+                                card(i, compact: rowHeight < 90, large: false)
+                                if i + 1 < chapter.range.upperBound {
+                                    card(i + 1, compact: rowHeight < 90, large: false)
+                                }
+                            }
+                            .frame(height: min(116, rowHeight))
+                        }
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    if chapter.range.count < 10 && proxy.size.height > 540 {
+                        Spacer(minLength: 1)
+                        footnote
+                        Spacer(minLength: 1)
+                    }
+                }
+            }
+        }
     }
 
     private var banner: some View {
@@ -153,7 +213,7 @@ struct CourseList: View {
                     chapterButton(-1)
                     VStack(spacing: 3) {
                         Spacer(minLength: 0)
-                        Text("\(game.browsing + 1) / \(game.chapters.count)" + (chapter.preview ? "   ·   PREVIEW" : ""))
+                        Text("\(index + 1) / \(game.chapters.count)" + (chapter.preview ? "   ·   PREVIEW" : ""))
                             .font(.system(size: 12, weight: .heavy, design: .rounded)).tracking(1.5)
                         Text(chapter.title).font(.system(size: 23, weight: .heavy, design: .rounded))
                             .lineLimit(1).minimumScaleFactor(0.68)
@@ -172,22 +232,23 @@ struct CourseList: View {
 
     private func chapterButton(_ delta: Int) -> some View {
         let previous = delta == -1
-        return Button { change(delta) } label: {
+        return Button { select(index + delta) } label: {
             Image(systemName: previous ? "chevron.left" : "chevron.right")
                 .font(.system(size: 17, weight: .black)).frame(width: 44, height: 44)
                 .background(.black.opacity(0.45), in: Circle())
         }
         .buttonStyle(Press())
         .accessibilityLabel(previous ? "Previous chapter" : "Next chapter")
-        .disabled(!game.chapters.indices.contains(game.browsing + delta))
+        .accessibilityIdentifier((previous ? "previous-" : "next-") + chapter.id)
+        .disabled(!game.chapters.indices.contains(index + delta))
     }
 
     private var footnote: some View {
-        let locked = chapter.range.lowerBound > game.cleared
-        let earned = chapter.range.filter { game.progress.records[game.courses[$0].id] != nil }.count
+        let locked = chapter.range.lowerBound > cleared
+        let earned = chapter.range.filter { progress.records[game.courses[$0].id] != nil }.count
         return HStack(spacing: 10) {
             Image(systemName: locked ? "lock.fill" : "flag.checkered")
-            Text(locked ? "Clear \(game.chapters[game.browsing - 1].title) to unlock." :
+            Text(locked ? "Clear \(game.chapters[index - 1].title) to unlock." :
                     "\(earned) of \(chapter.range.count) courses cleared")
         }
         .font(.system(.subheadline, design: .rounded, weight: .bold))
@@ -197,10 +258,10 @@ struct CourseList: View {
 
     private func card(_ i: Int, compact: Bool, large: Bool) -> some View {
         let course = game.courses[i]
-        let record = game.progress.records[course.id]
-        let locked = i > game.cleared
-        let saved = game.progress.bookmarks[course.id]
-        let current = !locked && (saved != nil || i == game.cleared)
+        let record = progress.records[course.id]
+        let locked = i > cleared
+        let saved = progress.bookmarks[course.id]
+        let current = !locked && (saved != nil || i == cleared)
         let number = i - chapter.range.lowerBound + 1
         let detail = saved.map { "Resume · \($0.moves.count) " + ($0.moves.count == 1 ? "move" : "moves") }
             ?? ("Target \(course.par)" + (record.map { "  ·  Best \($0.best)" } ?? ""))

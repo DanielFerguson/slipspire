@@ -26,7 +26,13 @@ The first 45 courses are adapted from [the original project](https://github.com/
 - A clear, a shortest route and a finish without Undo each award one permanent star per course. Restart begins a fresh attempt. This run and All runs are separate on the results screen.
 - Clue offers a planning cue. Show move reveals the next input and costs the Solo feather for this attempt. All three stars are still available.
 - Choose Whiteout directly from an eligible result or turn it on for fresh replays of the seven snowflake courses. The board fades after 1.5 seconds. Finish without Show move to earn the gold snowflake.
-- `Core/Attempt.swift` persists a move sequence per course in local defaults. Undo restores a complete state snapshot. Build 3 reads the earlier iPhone save and retains its original data. Old unfinished runs have no hint history, so start fresh to earn Solo. A Switchback path blocked by the new crystal keeps its playable prefix. The app never imports Godot saves.
+- `Core/Attempt.swift` persists a move sequence per course in local defaults. Undo restores a complete state snapshot. The game reads the earlier iPhone save and retains its original data. Old unfinished runs have no hint history, so start fresh to earn Solo. A Switchback path blocked by the new crystal keeps its playable prefix. The app never imports Godot saves.
+
+## Motion and feedback
+
+`Core/GlideTiming.swift` samples a continuous route in tile units. A normal glide has 32 ms of anticipation and 140 ms to settle. Undo traverses the route in reverse. A crate has a separate stopping time. `App/Flight.swift` schedules contacts and sounds from the same monotonic clock as the sprites. `App/Board.swift` keeps the ice surface separate from its moving foreground and pauses the display timeline while the board rests.
+
+Earned stars are visible in the base results view. The animation adds a pulse to each award, so skipping the animation or interrupting it preserves the score. Next and Replay wait for an opaque landscape before replacing the completed attempt. The in-game and system Reduce Motion settings skip travel, pulses and animated navigation. Sound and haptics have separate switches.
 
 ## Verification
 
@@ -38,7 +44,7 @@ zsh Tools/review.zsh
 
 The Swift package checks reference routes, state transitions, minimum distances from every reachable state, malformed courses, gestures, scoring and save recovery. The standalone Python tool interprets the source files independently and reports minimum moves, ties, reachable states, traps and a witness route. The Choices column counts steps on that route where at least two distinct next states have not already been visited. This gives a second view of difficulty beyond raw length. Every successfully parsed course also passes the Swift solver at app launch. The current totals are 51 courses, 343 minimum glides, 1,021 distinct reachable states across the courses and zero traps. First Drift has two shortest paths. Every other course has one.
 
-The review script uses Xcode’s Catalyst SDK on Apple silicon to play all courses in memory, verify input locking, complete seven Whiteout replays, and inspect SwiftUI renders for missing art. See `artifacts/Review/` for the screenshots.
+The review script uses Xcode’s Catalyst SDK on Apple silicon to play all courses in memory, verify input locking, complete seven Whiteout replays, and inspect SwiftUI renders for missing art. See `artifacts/Review/` for the screenshots. `Tools/MotionChecks.swift` also renders timed flight frames and checks the skater’s position, crystal and crate impacts, sinking through thin ice and Whiteout coverage. It decodes all 16 sound effects and reports median and 95th percentile rendering times over 120 offscreen frames. Compare these timings on the same Mac. Measure real display performance on the phone separately. The UI suite inspects the actual pixels of each result star, plays through Next and Replay, and exercises chapter swiping and selection.
 
 Run the UI suite with the Slipspire scheme and an installed iPhone simulator. Its debug launch arguments select isolated defaults for test runs. Replace the simulator name in this example if needed.
 

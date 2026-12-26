@@ -12,8 +12,28 @@ struct Art: View {
     let name: String
     init(_ name: String) { self.name = name }
 
+    // Resolve frequently redrawn sprites once. Decoding full-size PNGs or
+    // looking them up by bundle path inside a flight wastes the first frames.
+    private static var sprites: [String: Image] = [:]
+
+    static func prepareSprites() async {
+        let names = ["player-token", "goal-beacon", "victory-mascot", "blocker-stone",
+                     "movable-block", "current", "ridge", "fragile-fresh", "fragile-cracked",
+                     "fragile-breaking", "whiteout", "goal-seal", "pressure-on", "pressure-off",
+                     "toggle-on", "toggle-off", "gate-open", "gate-closed", "rune", "rune-collected"]
+        for base in names {
+            guard !Task.isCancelled else { return }
+            let key = base + "-v1"
+            guard sprites[key] == nil, let image = UIImage(named: "Artwork/" + key + ".png") else { continue }
+            if let decoded = await image.byPreparingThumbnail(ofSize: CGSize(width: 384, height: 384)) {
+                sprites[key] = Image(uiImage: decoded)
+            }
+        }
+    }
+
     // These are standalone PNGs in a bundle folder, not asset catalog names.
     static func image(_ name: String) -> Image {
+        if let sprite = sprites[name] { return sprite }
         if let png = UIImage(named: "Artwork/" + name + ".png") {
             return Image(uiImage: png)
         }
@@ -50,7 +70,6 @@ struct Aurora: View {
         if let scene = Self.scenes[region] { return Image(uiImage: scene) }
         return Art.image("gameplay-atmosphere-v1")
     }
-
 
     var body: some View {
         GeometryReader { proxy in
@@ -113,7 +132,7 @@ struct Press: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
-            .opacity(enabled ? (configuration.isPressed ? 0.76 : 1) : 0.63)
+            .opacity(enabled || game.gliding ? (configuration.isPressed ? 0.76 : 1) : 0.63)
             .scaleEffect(configuration.isPressed && !reduce && !game.reduced ? 0.97 : 1)
     }
 }
@@ -187,23 +206,79 @@ private struct StarScore: View {
     }
 }
 
+// Only the backdrop needs continuous scroll updates. Session.browsing stays
+// discrete for course selection, VoiceOver announcements and saved navigation.
+struct ChapterPosition: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        value = nextValue() ?? value
+    }
+}
+
+private struct CourseBackdrop: View {
+    let page: Session.Page
+    let chapters: [Chapter]
+    let index: Int
+    let swipe: CGFloat?
+    let reduced: Bool
+
+    var body: some View {
+        let raw = page == .courses && !reduced ? swipe ?? CGFloat(index) : CGFloat(index)
+        let position = min(CGFloat(chapters.count - 1), max(0, raw))
+        let lower = Int(position)
+        let upper = Int(position.rounded(.up))
+        ZStack {
+            if page == .home {
+                Aurora(home: true)
+            } else {
+                // Keep the lower scene opaque. The upper scene dissolves in
+                // with the finger and retraces exactly if a swipe reverses.
+                ForEach(lower...upper, id: \.self) { i in
+                    Aurora(home: false, region: chapters[i].id)
+                        .opacity(i == lower ? 1 : Double(position - CGFloat(lower)))
+                }
+            }
+        }
+        .background(Color.polar.ignoresSafeArea())
+        .animation(reduced ? nil : .easeInOut(duration: 0.20), value: page)
+        .animation(reduced ? nil : .easeInOut(duration: 0.20), value: page == .game ? index : nil)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 struct RootView: View {
     @Environment(Session.self) private var game
     @Environment(\.accessibilityReduceMotion) private var systemReduced
 
     var body: some View {
         @Bindable var game = game
+        let reduced = game.reduced || systemReduced
+        let page = game.page
+        let chapters = game.chapters
+        let region = page == .game ? game.chapterIndex(game.index) : game.browsing
         ZStack {
-            Aurora(home: game.page == .home, region: game.page == .game ? game.course.chapterID : game.chapters[game.browsing].id)
-            switch game.page {
-            case .home: Home()
-            case .courses: CourseList()
-            case .game: GameView()
+            // A page always leaves toward its own entry point. Reversing a
+            // navigation also reverses the choreography, including mid-flight.
+            switch page {
+            case .home:
+                Home(game: game)
+                    .transition(reduced ? .identity : .offset(x: -36).combined(with: .opacity))
+            case .courses:
+                CourseList(progress: game.progress, cleared: game.cleared)
+                    .transition(reduced ? .identity : .offset(y: 28).combined(with: .opacity))
+            case .game:
+                GameView()
+                    .transition(reduced ? .identity : .offset(x: 36).combined(with: .opacity))
             }
         }
         .fontDesign(.rounded)
         .foregroundStyle(.white)
-        .animation(game.reduced || systemReduced ? nil : .easeOut(duration: 0.21), value: game.page)
+        .task { await Art.prepareSprites() }
+        .animation(reduced ? nil : .smooth(duration: 0.26), value: page)
+        .backgroundPreferenceValue(ChapterPosition.self) { swipe in
+            CourseBackdrop(page: page, chapters: chapters, index: region, swipe: swipe, reduced: reduced)
+        }
         .sheet(item: $game.sheet) { item in
             Preferences(page: item)
                 .presentationBackground(Color.polar)

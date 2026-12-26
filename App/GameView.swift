@@ -5,9 +5,14 @@ struct GameView: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var type
     @State private var fullInstruction = false
+    @State private var nextLandscape: String?
+    @State private var changingCourse = false
+    @Environment(\.accessibilityReduceMotion) private var systemReduced
+    private var reduced: Bool { systemReduced || game.reduced }
 
     private var arrows: Bool { game.progress.options.showArrows || voiceOver }
     private var instruction: String {
+        if game.run.won { return "Beacon reached!" }
         if let notice = game.notice { return notice }
         if arrows && game.index == 0 && game.run.count == 0 { return "Move right to the beacon." }
         return game.run.instruction
@@ -23,49 +28,27 @@ struct GameView: View {
 
     var body: some View {
         ZStack {
-            GeometryReader { proxy in
-                let compact = proxy.size.height < 700
-                let spacing: CGFloat = compact ? 8 : 14
-                VStack(spacing: spacing) {
-                    title
-                    stats
-                    Board().id(game.index)
-                    instructionView(compact: compact)
-                    if arrows {
-                        HStack(spacing: 14) {
-                            ForEach([Direction.left, .up, .down, .right], id: \.self) { d in
-                                RoundButton(symbol: "arrow." + d.rawValue, title: "Glide " + d.rawValue) {
-                                    game.move(d)
-                                }.accessibilityIdentifier("glide-" + d.rawValue)
-                            }
-                        }
-                        .disabled(!game.controlsEnabled)
-                    }
-                    HStack(spacing: 9) {
-                        dock("Undo", "arrow.uturn.backward", id: "undo", compact: compact, action: game.undo)
-                            .disabled(game.run.count == 0)
-                        dock(hintTitle, game.help == .clue ? "eye.fill" : "lightbulb.fill", id: "hint",
-                             compact: compact, action: game.hint)
-                            .accessibilityHint(game.help == .clue ? "Shows a move and ends Solo for this attempt." : "")
-                        dock("Restart", "arrow.clockwise", id: "restart", compact: compact, action: game.restart)
-                            .disabled(!game.canRestart && !game.whiteoutActive)
-                    }
-                    .disabled(!game.controlsEnabled)
-                }
-                .padding(.horizontal, compact ? 12 : 16)
-                .padding(.top, 9)
-                .padding(.bottom, compact ? 9 : 17)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .accessibilityHidden(game.resultVisible)
-            .allowsHitTesting(!game.resultVisible)
-
             if game.resultVisible {
-                Results()
-                    .transition(game.reduced ? .identity : .opacity.combined(with: .scale(scale: 0.96)))
+                Results(onPlay: advance)
+                    .id(game.attemptID)
+                    .zIndex(1)
+                    .transition(reduced ? .identity : .asymmetric(
+                        insertion: .opacity.combined(with: .scale(scale: 0.96)), removal: .identity))
+            } else {
+                playfield
+                    .allowsHitTesting(!game.gliding)
+                    .transition(reduced ? .identity : .opacity)
+                    .zIndex(0)
+            }
+            if let nextLandscape {
+                Aurora(home: false, region: nextLandscape)
+                    .zIndex(2)
+                    .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 1.045))))
             }
         }
-        .animation(game.reduced ? nil : .easeOut(duration: 0.22), value: game.resultVisible)
+        .animation(reduced || !game.resultVisible ? nil : .easeOut(duration: 0.2), value: game.resultVisible)
+        .allowsHitTesting(!changingCourse)
+        .accessibilityHidden(changingCourse)
         .sheet(isPresented: $fullInstruction) {
             NavigationStack {
                 ScrollView {
@@ -80,6 +63,66 @@ struct GameView: View {
                 .toolbar { Button("Done") { fullInstruction = false } }
             }
             .presentationDetents([.medium, .large])
+        }
+    }
+
+    private var playfield: some View {
+        GeometryReader { proxy in
+            let compact = proxy.size.height < 700
+            let spacing: CGFloat = compact ? 8 : 14
+            VStack(spacing: spacing) {
+                title
+                stats
+                Board().id(game.index)
+                instructionView(compact: compact)
+                if arrows {
+                    HStack(spacing: 14) {
+                        ForEach([Direction.left, .up, .down, .right], id: \.self) { d in
+                            RoundButton(symbol: "arrow." + d.rawValue, title: "Glide " + d.rawValue) {
+                                game.move(d)
+                            }.accessibilityIdentifier("glide-" + d.rawValue)
+                        }
+                    }
+                    .disabled(!game.controlsEnabled)
+                }
+                HStack(spacing: 9) {
+                    dock("Undo", "arrow.uturn.backward", id: "undo", compact: compact, action: game.undo)
+                        .disabled(game.run.count == 0)
+                    dock(hintTitle, game.help == .clue ? "eye.fill" : "lightbulb.fill", id: "hint",
+                         compact: compact, action: game.hint)
+                        .accessibilityHint(game.help == .clue ? "Shows a move and ends Solo for this attempt." : "")
+                    dock("Restart", "arrow.clockwise", id: "restart", compact: compact, action: game.restart)
+                        .disabled(!game.canRestart && !game.whiteoutActive)
+                }
+                .disabled(!game.controlsEnabled)
+            }
+            .padding(.horizontal, compact ? 12 : 16)
+            .padding(.top, 9)
+            .padding(.bottom, compact ? 9 : 17)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    // Keep the completed run intact until the incoming sky fully covers it.
+    // Using animation completion also handles slow frames and interruption.
+    private func advance(to index: Int, resume: Bool, whiteout: Bool?) {
+        guard !changingCourse, game.resultVisible else { return }
+        if reduced {
+            game.play(index, resume: resume, whiteout: whiteout)
+            return
+        }
+        changingCourse = true
+        withAnimation(.easeIn(duration: 0.145), completionCriteria: .removed) {
+            nextLandscape = game.courses[index].chapterID
+        } completion: {
+            var immediate = Transaction(animation: nil)
+            immediate.disablesAnimations = true
+            withTransaction(immediate) {
+                game.play(index, resume: resume, whiteout: whiteout)
+            }
+            withAnimation(.easeOut(duration: 0.23), completionCriteria: .removed) {
+                nextLandscape = nil
+            } completion: { changingCourse = false }
         }
     }
 
@@ -166,8 +209,8 @@ struct GameView: View {
             Text(title).iceLabel()
             Text(value).font(.system(.title2, design: .rounded, weight: .heavy)).monospacedDigit()
                 .foregroundStyle(active ? Color.mintIce : .white)
-                .contentTransition(game.reduced ? .identity : .numericText())
-                .animation(game.reduced ? nil : .easeOut(duration: 0.18), value: value)
+                .contentTransition(reduced ? .identity : .numericText())
+                .animation(reduced ? nil : .easeOut(duration: 0.18), value: value)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
